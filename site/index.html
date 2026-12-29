@@ -72,9 +72,15 @@
             <button type="button" class="chip-btn" data-carat-preset="10-99999">10 ct+</button>
           </div>
           <div class="carat-range-inline">
-            <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小 ct" aria-label="最小克拉" />
+            <div class="carat-input-unit">
+              <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小" aria-label="最小克拉" />
+              <span class="carat-unit-suffix" aria-hidden="true">ct</span>
+            </div>
             <span class="carat-sep">–</span>
-            <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大 ct" aria-label="最大克拉" />
+            <div class="carat-input-unit">
+              <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大" aria-label="最大克拉" />
+              <span class="carat-unit-suffix" aria-hidden="true">ct</span>
+            </div>
           </div>
         </div>
 
