@@ -109,6 +109,69 @@ const CLARITY_NOTE_ZH = {
 
 const CLARITY_ORDER = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3'];
 
+const DIAMOND_PRIMARY_ZH = {
+  Yellow: '黃 Yellow',
+  Pink: '粉紅 Pink',
+  Blue: '藍 Blue',
+  Green: '綠 Green',
+  Orange: '橘 Orange',
+  Brown: '棕 Brown',
+  Purple: '紫 Purple',
+  Red: '紅 Red',
+  Gray: '灰 Gray',
+  Violet: '紫羅蘭 Violet',
+  Black: '黑 Black',
+  White: '白 White',
+};
+
+const DIAMOND_INTENSITY_ORDER = [
+  'Faint',
+  'Very Light',
+  'Light',
+  'Fancy Light',
+  'Fancy',
+  'Fancy Intense',
+  'Fancy Vivid',
+  'Fancy Deep',
+  'Fancy Dark',
+];
+
+function parseDiamondColor(grade) {
+  if (!grade || typeof grade !== 'string') return { intensity: null, primary: null, modifier: null };
+  let rest = grade.trim();
+  let intensity = null;
+  for (const int of [
+    'Fancy Intense',
+    'Fancy Vivid',
+    'Fancy Deep',
+    'Fancy Dark',
+    'Fancy Light',
+    'Very Light',
+    'Fancy',
+    'Light',
+    'Faint',
+  ]) {
+    if (rest.toLowerCase().startsWith(`${int.toLowerCase()} `)) {
+      intensity = int;
+      rest = rest.slice(int.length).trim();
+      break;
+    }
+  }
+  if (!rest) return { intensity, primary: null, modifier: null };
+  const parts = rest.split(/[\s-]+/).filter(Boolean);
+  let primary = parts[parts.length - 1];
+  if (primary === 'Grey') primary = 'Gray';
+  if (parts.length === 1) {
+    return { intensity, primary, modifier: 'None' };
+  }
+  const modifier = parts
+    .slice(0, -1)
+    .map((w) => (w === 'Grey' ? 'Gray' : w === 'Greyish' ? 'Grayish' : w))
+    .join(' ')
+    .trim();
+  return { intensity, primary, modifier: modifier || 'None' };
+}
+
 const COLOR_DESC_ZH = {
   'Old Mine': '老礦 Old Mine',
   Classic: '經典 Classic',
@@ -187,6 +250,9 @@ const state = {
     opticalEffect: '',
     origin: '',
     originDetail: '',
+    diamondPrimary: '',
+    diamondIntensity: '',
+    diamondModifier: '',
     diamondColorGrade: '',
     diamondClarity: '',
     diamondType: '',
@@ -352,6 +418,14 @@ function hydrateShard(shardPayload, manifest) {
       color_desc: get('color_desc') || null,
       optical_effect: get('optical_effect') || null,
       diamond_color_grade: get('diamond_color_grade'),
+      ...(() => {
+        const dc = parseDiamondColor(get('diamond_color_grade'));
+        return {
+          diamond_primary: dc.primary,
+          diamond_intensity: dc.intensity,
+          diamond_modifier: dc.modifier,
+        };
+      })(),
       diamond_clarity: get('diamond_clarity'),
       diamond_type: get('diamond_type'),
       origin: get('origin'),
@@ -557,6 +631,9 @@ function recordMatchesFilters(r, ctx, excludeKey = null) {
   if (excludeKey !== 'opticalEffect' && f.opticalEffect && r.optical_effect !== f.opticalEffect) return false;
   if (excludeKey !== 'origin' && f.origin && r.origin !== f.origin) return false;
   if (excludeKey !== 'originDetail' && f.originDetail && r.origin_detail !== f.originDetail) return false;
+  if (excludeKey !== 'diamondPrimary' && f.diamondPrimary && r.diamond_primary !== f.diamondPrimary) return false;
+  if (excludeKey !== 'diamondIntensity' && f.diamondIntensity && r.diamond_intensity !== f.diamondIntensity) return false;
+  if (excludeKey !== 'diamondModifier' && f.diamondModifier && r.diamond_modifier !== f.diamondModifier) return false;
   if (excludeKey !== 'diamondColorGrade' && f.diamondColorGrade && r.diamond_color_grade !== f.diamondColorGrade) return false;
   if (excludeKey !== 'diamondClarity' && f.diamondClarity && r.diamond_clarity !== f.diamondClarity) return false;
   if (excludeKey !== 'diamondType' && f.diamondType && r.diamond_type !== f.diamondType) return false;
@@ -749,6 +826,9 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   const opticalEffectCounts = new Map();
   const originCounts = new Map();
   const originDetailCounts = new Map();
+  const diamondPrimaryCounts = new Map();
+  const diamondIntensityCounts = new Map();
+  const diamondModifierCounts = new Map();
   const diamondColorGradeCounts = new Map();
   const diamondClarityCounts = new Map();
   const diamondTypeCounts = new Map();
@@ -778,6 +858,15 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'opticalEffect')) inc(opticalEffectCounts, r.optical_effect);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) inc(originCounts, r.origin);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'originDetail')) inc(originDetailCounts, r.origin_detail);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondPrimary')) {
+      inc(diamondPrimaryCounts, r.diamond_primary);
+    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondIntensity')) {
+      inc(diamondIntensityCounts, r.diamond_intensity);
+    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondModifier')) {
+      inc(diamondModifierCounts, r.diamond_modifier);
+    }
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondColorGrade')) {
       inc(diamondColorGradeCounts, r.diamond_color_grade);
     }
@@ -873,6 +962,18 @@ function computeFacetsFromRecords(records, filterCtx = null) {
 
   const origins = sortedByCount(originCounts);
   const originDetails = sortedByCount(originDetailCounts);
+  const diamondPrimaries = sortedByCount(diamondPrimaryCounts).map((x) => ({
+    ...x,
+    label: DIAMOND_PRIMARY_ZH[x.value] || x.value,
+  }));
+  const diamondIntensities = orderedFromList(DIAMOND_INTENSITY_ORDER, diamondIntensityCounts, (value, count) => ({
+    value,
+    count,
+  }));
+  const diamondModifiers = sortedByCount(diamondModifierCounts).map((x) => ({
+    ...x,
+    label: x.value === 'None' ? '無輔色（純色）' : x.value,
+  }));
   const diamondColorGrades = sortedByCount(diamondColorGradeCounts);
   const diamondClarities = orderedFromList(CLARITY_ORDER, diamondClarityCounts, (value, count) => ({
     value,
@@ -901,6 +1002,9 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     opticalEffects,
     origins,
     originDetails,
+    diamondPrimaries,
+    diamondIntensities,
+    diamondModifiers,
     diamondColorGrades,
     diamondClarities,
     diamondTypes,
@@ -1007,6 +1111,30 @@ function populateSelectOptions() {
     'wrapOriginDetail'
   );
   setOpts(
+    $('fDiamondPrimary'),
+    'diamondPrimary',
+    '全部主色',
+    facets.diamondPrimaries,
+    (x) => `${x.label}（${fmtInt(x.count)}）`,
+    'wrapDiamondPrimary'
+  );
+  setOpts(
+    $('fDiamondIntensity'),
+    'diamondIntensity',
+    '全部等級',
+    facets.diamondIntensities,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapDiamondIntensity'
+  );
+  setOpts(
+    $('fDiamondModifier'),
+    'diamondModifier',
+    '全部輔色',
+    facets.diamondModifiers,
+    (x) => `${x.label}（${fmtInt(x.count)}）`,
+    'wrapDiamondModifier'
+  );
+  setOpts(
     $('fDiamondColorGrade'),
     'diamondColorGrade',
     '全部彩鑽色級',
@@ -1064,6 +1192,9 @@ function updateActiveFilterBadge() {
   if (f.opticalEffect) active += 1;
   if (f.origin) active += 1;
   if (f.originDetail) active += 1;
+  if (f.diamondPrimary) active += 1;
+  if (f.diamondIntensity) active += 1;
+  if (f.diamondModifier) active += 1;
   if (f.diamondColorGrade) active += 1;
   if (f.diamondClarity) active += 1;
   if (f.diamondType) active += 1;
@@ -1080,6 +1211,12 @@ function updateActiveFilterBadge() {
     f.clarityNote,
     f.originDetail,
     isDia ? f.origin : '',
+    isDia ? f.cutShape : '',
+    isDia ? f.branded : '',
+    isDia ? f.diamondColorGrade : '',
+    isDia ? '' : f.diamondPrimary,
+    isDia ? '' : f.diamondIntensity,
+    isDia ? '' : f.diamondModifier,
     isDia ? '' : f.diamondColorGrade,
     isDia ? '' : f.diamondClarity,
     isDia ? '' : f.diamondType,
@@ -1971,23 +2108,29 @@ function syncCategoryFilterLayout() {
   const wOrigin = $('wrapOrigin');
   const wCut = $('wrapCutShape');
   const wBrand = $('fBranded')?.closest('.filter-field');
+  const wDiaPrimary = $('wrapDiamondPrimary');
+  const wDiaIntensity = $('wrapDiamondIntensity');
+  const wDiaModifier = $('wrapDiamondModifier');
   const wDiaColor = $('wrapDiamondColorGrade');
   const wDiaClarity = $('wrapDiamondClarity');
   const wDiaType = $('wrapDiamondType');
   const wOriginDetail = $('wrapOriginDetail');
 
   if (isDia) {
-    // 彩色鑽石：核心欄顯示「彩鑽色級 / 彩鑽淨度 / Type / 切工 / 品牌」，隱藏優化處理，產地移至更多篩選
+    // 彩色鑽石：核心欄顯示「主色 / 顏色等級 / 輔色 / 彩鑽淨度 / 彩鑽 Type」，隱藏優化處理，產地/切工/品牌/完整色級移至更多篩選
     if (wTreat) {
       wTreat.classList.add('hidden');
       if (state.filters.treatment) state.filters.treatment = '';
     }
-    if (wDiaColor) core.appendChild(wDiaColor);
+    if (wDiaPrimary) core.appendChild(wDiaPrimary);
+    if (wDiaIntensity) core.appendChild(wDiaIntensity);
+    if (wDiaModifier) core.appendChild(wDiaModifier);
     if (wDiaClarity) core.appendChild(wDiaClarity);
     if (wDiaType) core.appendChild(wDiaType);
-    if (wCut) core.appendChild(wCut);
-    if (wBrand) core.appendChild(wBrand);
 
+    if (wDiaColor) more.insertBefore(wDiaColor, more.firstChild);
+    if (wCut) more.insertBefore(wCut, wOriginDetail || more.firstChild);
+    if (wBrand) more.insertBefore(wBrand, wOriginDetail || more.firstChild);
     if (wOrigin) more.insertBefore(wOrigin, wOriginDetail || more.firstChild);
     if (wTrade) more.appendChild(wTrade);
   } else {
@@ -1999,6 +2142,9 @@ function syncCategoryFilterLayout() {
     if (wCut) core.appendChild(wCut);
     if (wBrand) core.appendChild(wBrand);
 
+    if (wDiaPrimary) more.appendChild(wDiaPrimary);
+    if (wDiaIntensity) more.appendChild(wDiaIntensity);
+    if (wDiaModifier) more.appendChild(wDiaModifier);
     if (wDiaColor) more.appendChild(wDiaColor);
     if (wDiaClarity) more.appendChild(wDiaClarity);
     if (wDiaType) more.appendChild(wDiaType);
@@ -2032,6 +2178,9 @@ function clearFilterStateAndUI() {
     opticalEffect: '',
     origin: '',
     originDetail: '',
+    diamondPrimary: '',
+    diamondIntensity: '',
+    diamondModifier: '',
     diamondColorGrade: '',
     diamondClarity: '',
     diamondType: '',
@@ -2054,6 +2203,9 @@ function clearFilterStateAndUI() {
   $('fOpticalEffect').value = '';
   $('fOrigin').value = '';
   $('fOriginDetail').value = '';
+  $('fDiamondPrimary').value = '';
+  $('fDiamondIntensity').value = '';
+  $('fDiamondModifier').value = '';
   $('fDiamondColorGrade').value = '';
   $('fDiamondClarity').value = '';
   $('fDiamondType').value = '';
@@ -2198,6 +2350,9 @@ function bindEvents() {
     ['fOpticalEffect', 'opticalEffect'],
     ['fOrigin', 'origin'],
     ['fOriginDetail', 'originDetail'],
+    ['fDiamondPrimary', 'diamondPrimary'],
+    ['fDiamondIntensity', 'diamondIntensity'],
+    ['fDiamondModifier', 'diamondModifier'],
     ['fDiamondColorGrade', 'diamondColorGrade'],
     ['fDiamondClarity', 'diamondClarity'],
     ['fDiamondType', 'diamondType'],
