@@ -65,6 +65,8 @@ export const SHARD_COLUMNS = Object.freeze([
   'origin',
   'origin_detail',
   'treatment',
+  'treatment_detail',
+  'clarity_note',
   'certs',
   'brand_signed',
   'currency',
@@ -105,6 +107,64 @@ function packCerts(certs) {
   ]);
 }
 
+function getCertContextText(rec) {
+  return [
+    rec.title,
+    rec.subtitle,
+    rec.description,
+    ...(Array.isArray(rec.certificates) ? rec.certificates.map((c) => c.appendix_type || '') : []),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function deriveTreatmentDetail(rec) {
+  const cat = rec.gem_category;
+  if (cat === 'emerald' || cat === 'colored_diamond') {
+    return rec.treatment || null;
+  }
+  const text = getCertContextText(rec);
+  const hasGlass = /\b(?:lead[- ]glass|glass[- ]filled|glass\s+in[- ]?filling|cavity[- ]filled)\b|\bH\s*\(\s*d\s*\)/i.test(text);
+  const hasSig = /\bH\s*\(\s*c\s*\)|\bsignificant\s+(?:amount\s+of\s+)?(?:heating\s+|thermal\s+|foreign\s+)?(?:residues?|flux)\b/i.test(text);
+  const hasMod = /\bH\s*\(\s*b\s*\)|\bmoderate\s+(?:amount\s+of\s+)?(?:heating\s+|thermal\s+|foreign\s+)?(?:residues?|flux)\b/i.test(text);
+  const hasMin = /\bH\s*\(\s*a\s*\)|\bminor\s+(?:amount\s+of\s+)?(?:heating\s+|thermal\s+|foreign\s+)?(?:residues?|flux)\b/i.test(text);
+  const hasIns = /\binsignificant\s+(?:amount\s+of\s+)?(?:heating\s+|thermal\s+|foreign\s+)?(?:residues?|flux)\b/i.test(text);
+  const hasLowTemp = /\blow[- ]?temp(?:erature)?\s*heat(?:ing|ed)?\b/i.test(text);
+
+  if (rec.treatment === 'Heated') {
+    if (hasGlass) return 'H(d) Glass-Filled';
+    if (hasSig) return 'H(c) Significant Residue';
+    if (hasMod) return 'H(b) Moderate Residue';
+    if (hasMin) return 'H(a) Minor Residue';
+    if (hasIns) return 'H(a) Insignificant Residue';
+    if (hasLowTemp) return 'Low-Temp Heat';
+    return 'Heated (No Residue Noted)';
+  }
+  if (rec.treatment === 'No Heat') {
+    if (hasGlass || hasSig || hasMod || hasMin || hasIns) {
+      return 'Mixed (No Heat + Heated)';
+    }
+    return 'No Heat';
+  }
+  if (hasLowTemp) return 'Low-Temp Heat';
+  return rec.treatment || null;
+}
+
+function deriveClarityNote(rec) {
+  if (rec.gem_category === 'emerald') return null;
+  const text = getCertContextText(rec);
+  if (/\b(?:resin|polymer|in[- ]?filling)\b/i.test(text)) return 'Resin / In-filling';
+  if (/\bsignificant\s+(?:amount\s+of\s+)?oil\b/i.test(text)) return 'Significant Oil';
+  if (/\bmoderate\s+(?:amount\s+of\s+)?oil\b/i.test(text)) return 'Moderate Oil';
+  if (/\bminor\s+(?:amount\s+of\s+)?oil\b/i.test(text)) return 'Minor Oil';
+  if (/\binsignificant\s+(?:amount\s+of\s+)?oil\b/i.test(text)) return 'Insignificant Oil';
+  if (/\bsignificant\s+clarity\s+enhancement\b/i.test(text)) return 'Significant Clarity Enhancement';
+  if (/\bmoderate\s+clarity\s+enhancement\b/i.test(text)) return 'Moderate Clarity Enhancement';
+  if (/\bminor\s+clarity\s+enhancement\b/i.test(text)) return 'Minor Clarity Enhancement';
+  if (/\bno\s+(?:indications?\s+of\s+)?(?:clarity\s+enhancement|oil)\b/i.test(text)) return 'No Clarity Enhancement';
+  return null;
+}
+
 function toColumnarRow(rec, detailChunkFile) {
   return [
     rec.id,
@@ -131,6 +191,8 @@ function toColumnarRow(rec, detailChunkFile) {
     rec.origin || null,
     rec.origin_detail || null,
     rec.treatment || null,
+    deriveTreatmentDetail(rec),
+    deriveClarityNote(rec),
     packCerts(rec.certificates),
     rec.brand_signed || null,
     rec.currency,

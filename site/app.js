@@ -61,6 +61,39 @@ const STRUCT_ZH = {
   multi: '多顆／套組',
 };
 
+const TREATMENT_DETAIL_ZH = {
+  'No Heat': '無燒',
+  'Low-Temp Heat': '低溫燒',
+  'H(a) Insignificant Residue': 'H(a) 極微殘留',
+  'H(a) Minor Residue': 'H(a) 微殘留',
+  'H(b) Moderate Residue': 'H(b) 中殘留',
+  'H(c) Significant Residue': 'H(c) 重殘留',
+  'H(d) Glass-Filled': 'H(d) 鉛玻璃充填',
+  'Heated (No Residue Noted)': '純加熱（未註明殘留）',
+  'Mixed (No Heat + Heated)': '混合（無燒＋有殘留）',
+  'No Oil': '無油',
+  'Insignificant Oil': '極微油',
+  'Minor Oil': '微油',
+  'Moderate Oil': '中油',
+  'Significant Oil': '重油',
+  'Natural Color': '天然色',
+  'Treated Color': '優化改色',
+};
+
+const CLARITY_NOTE_ZH = {
+  'No Clarity Enhancement': '無淨度優化／無油',
+  'Insignificant Oil': '極微油',
+  'Minor Oil': '微油',
+  'Moderate Oil': '中油',
+  'Significant Oil': '重油',
+  'Resin / In-filling': '樹脂／填縫',
+  'Minor Clarity Enhancement': '微淨度優化',
+  'Moderate Clarity Enhancement': '中淨度優化',
+  'Significant Clarity Enhancement': '重淨度優化',
+};
+
+const CLARITY_ORDER = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3'];
+
 const state = {
   manifest: null,
   loadedByCategory: new Map(), // category -> Record[]
@@ -73,7 +106,15 @@ const state = {
     year: '',
     lab: '',
     treatment: '',
+    clarityNote: '',
+    tradeColor: '',
     origin: '',
+    originDetail: '',
+    diamondColorGrade: '',
+    diamondClarity: '',
+    diamondType: '',
+    cutShape: '',
+    jewelryType: '',
     branded: '',
     caratMin: '',
     caratMax: '',
@@ -203,6 +244,8 @@ function hydrateShard(shardPayload, manifest) {
     const cat = get('gem_category');
     const struct = get('setting_structure') || 'single';
     const treatment = get('treatment');
+    const treatmentDetail = get('treatment_detail') || treatment || null;
+    const clarityNote = get('clarity_note') || null;
     const brandSigned = get('brand_signed');
     const hammerOrig = get('hammer_price_orig');
     const realizedOrig = get('realized_price_orig');
@@ -236,7 +279,11 @@ function hydrateShard(shardPayload, manifest) {
       origin: get('origin'),
       origin_detail: get('origin_detail'),
       treatment,
+      treatment_detail: treatmentDetail,
+      treatment_detail_zh: treatmentDetail ? TREATMENT_DETAIL_ZH[treatmentDetail] || treatmentZhMap[treatment] || null : null,
       treatment_zh: treatment ? treatmentZhMap[treatment] || null : null,
+      clarity_note: clarityNote,
+      clarity_note_zh: clarityNote ? CLARITY_NOTE_ZH[clarityNote] || clarityNote : null,
       certificates,
       certificate_labs,
       has_appendix,
@@ -271,6 +318,8 @@ function hydrateShard(shardPayload, manifest) {
       rec.lot_number,
       rec.gem_category,
       rec.gem_category_zh,
+      rec.jewelry_type,
+      rec.cut_shape,
       rec.color,
       rec.trade_color,
       TRADE_COLOR_ZH[rec.trade_color],
@@ -281,7 +330,11 @@ function hydrateShard(shardPayload, manifest) {
       ORIGIN_ZH[rec.origin],
       rec.origin_detail,
       rec.treatment,
+      rec.treatment_detail,
+      rec.treatment_detail_zh,
       rec.treatment_zh,
+      rec.clarity_note,
+      rec.clarity_note_zh,
       rec.brand_signed,
       rec.auction_house_name,
       ...rec.certificates.map((c) => `${c.lab || ''} ${c.report_number || ''} ${c.appendix_type || ''}`),
@@ -402,8 +455,16 @@ function recordMatchesFilters(r, ctx, excludeKey = null) {
   if (excludeKey !== 'house' && f.house && r.auction_house !== f.house) return false;
   if (excludeKey !== 'year' && yearNum && r.auction_year !== yearNum) return false;
   if (excludeKey !== 'lab' && f.lab && !r.certificate_labs.includes(f.lab)) return false;
-  if (excludeKey !== 'treatment' && f.treatment && r.treatment !== f.treatment) return false;
+  if (excludeKey !== 'treatment' && f.treatment && r.treatment_detail !== f.treatment) return false;
+  if (excludeKey !== 'clarityNote' && f.clarityNote && r.clarity_note !== f.clarityNote) return false;
+  if (excludeKey !== 'tradeColor' && f.tradeColor && r.trade_color !== f.tradeColor) return false;
   if (excludeKey !== 'origin' && f.origin && r.origin !== f.origin) return false;
+  if (excludeKey !== 'originDetail' && f.originDetail && r.origin_detail !== f.originDetail) return false;
+  if (excludeKey !== 'diamondColorGrade' && f.diamondColorGrade && r.diamond_color_grade !== f.diamondColorGrade) return false;
+  if (excludeKey !== 'diamondClarity' && f.diamondClarity && r.diamond_clarity !== f.diamondClarity) return false;
+  if (excludeKey !== 'diamondType' && f.diamondType && r.diamond_type !== f.diamondType) return false;
+  if (excludeKey !== 'cutShape' && f.cutShape && r.cut_shape !== f.cutShape) return false;
+  if (excludeKey !== 'jewelryType' && f.jewelryType && r.jewelry_type !== f.jewelryType) return false;
   if (excludeKey !== 'branded' && f.branded === 'branded' && !r.is_branded) return false;
   if (excludeKey !== 'branded' && f.branded === 'unbranded' && r.is_branded) return false;
   if (f.appendixOnly && !r.has_appendix) return false;
@@ -580,99 +641,128 @@ function renderGemTabs() {
 function computeFacetsFromRecords(records, filterCtx = null) {
   const manifestFacets = state.manifest.facets || {};
   const houseNames = state.manifest.house_names || {};
-  const treatmentZhMap = state.manifest.treatment_zh_map || {};
 
   const houseCounts = new Map();
   const yearCounts = new Map();
   const labCounts = new Map();
   const treatmentCounts = new Map();
+  const clarityNoteCounts = new Map();
+  const tradeColorCounts = new Map();
   const originCounts = new Map();
+  const originDetailCounts = new Map();
+  const diamondColorGradeCounts = new Map();
+  const diamondClarityCounts = new Map();
+  const diamondTypeCounts = new Map();
+  const cutShapeCounts = new Map();
+  const jewelryTypeCounts = new Map();
   let brandedCount = 0;
   let unbrandedCount = 0;
 
+  const inc = (map, val) => {
+    if (val !== null && val !== undefined && val !== '') {
+      map.set(val, (map.get(val) || 0) + 1);
+    }
+  };
+
   for (const r of records) {
-    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'house')) {
-      if (r.auction_house) {
-        houseCounts.set(r.auction_house, (houseCounts.get(r.auction_house) || 0) + 1);
-      }
-    }
-    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'year')) {
-      if (r.auction_year) {
-        yearCounts.set(r.auction_year, (yearCounts.get(r.auction_year) || 0) + 1);
-      }
-    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'house')) inc(houseCounts, r.auction_house);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'year')) inc(yearCounts, r.auction_year);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'lab')) {
       if (Array.isArray(r.certificate_labs)) {
-        for (const lab of r.certificate_labs) {
-          if (lab) labCounts.set(lab, (labCounts.get(lab) || 0) + 1);
-        }
+        for (const lab of r.certificate_labs) inc(labCounts, lab);
       }
     }
-    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'treatment')) {
-      if (r.treatment) {
-        treatmentCounts.set(r.treatment, (treatmentCounts.get(r.treatment) || 0) + 1);
-      }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'treatment')) inc(treatmentCounts, r.treatment_detail);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'clarityNote')) inc(clarityNoteCounts, r.clarity_note);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'tradeColor')) inc(tradeColorCounts, r.trade_color);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) inc(originCounts, r.origin);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'originDetail')) inc(originDetailCounts, r.origin_detail);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondColorGrade')) {
+      inc(diamondColorGradeCounts, r.diamond_color_grade);
     }
-    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) {
-      if (r.origin) {
-        originCounts.set(r.origin, (originCounts.get(r.origin) || 0) + 1);
-      }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondClarity')) {
+      inc(diamondClarityCounts, r.diamond_clarity);
     }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondType')) inc(diamondTypeCounts, r.diamond_type);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'cutShape')) inc(cutShapeCounts, r.cut_shape);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'jewelryType')) inc(jewelryTypeCounts, r.jewelry_type);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'branded')) {
       if (r.is_branded) brandedCount += 1;
       else unbrandedCount += 1;
     }
   }
 
-  const orderedFromManifest = (manifestList, countsMap, makeItem) => {
+  const orderedFromList = (orderList, countsMap, makeItem) => {
     const out = [];
     const seen = new Set();
-    for (const entry of manifestList || []) {
-      const val = entry.value;
+    for (const val of orderList || []) {
       const count = countsMap.get(val) || 0;
       if (count > 0) {
-        out.push(makeItem(val, count, entry));
+        out.push(makeItem(val, count));
         seen.add(val);
       }
     }
-    for (const [val, count] of countsMap.entries()) {
+    for (const [val, count] of [...countsMap.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))) {
       if (!seen.has(val) && count > 0) {
-        out.push(makeItem(val, count, null));
+        out.push(makeItem(val, count));
       }
     }
     return out;
   };
 
-  const houses = orderedFromManifest(manifestFacets.houses, houseCounts, (value, count, entry) => ({
-    value,
-    label: entry?.label || houseNames[value] || value,
-    count,
-  }));
+  const sortedByCount = (countsMap) =>
+    [...countsMap.entries()]
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+      .map(([value, count]) => ({ value, count }));
+
+  const houses = orderedFromList(
+    (manifestFacets.houses || []).map((x) => x.value),
+    houseCounts,
+    (value, count) => {
+      const entry = (manifestFacets.houses || []).find((x) => x.value === value);
+      return { value, label: entry?.label || houseNames[value] || value, count };
+    }
+  );
 
   const years = [...yearCounts.entries()]
     .filter(([, count]) => count > 0)
     .sort((a, b) => Number(b[0]) - Number(a[0]))
     .map(([value, count]) => ({ value, count }));
 
-  const labs = orderedFromManifest(manifestFacets.labs, labCounts, (value, count) => ({
+  const labs = orderedFromList(
+    (manifestFacets.labs || []).map((x) => x.value),
+    labCounts,
+    (value, count) => ({ value, count })
+  );
+
+  const treatments = orderedFromList(Object.keys(TREATMENT_DETAIL_ZH), treatmentCounts, (value, count) => ({
     value,
+    label_zh: TREATMENT_DETAIL_ZH[value] || '',
     count,
   }));
 
-  const treatments = orderedFromManifest(
-    manifestFacets.treatments,
-    treatmentCounts,
-    (value, count, entry) => ({
-      value,
-      label_zh: entry?.label_zh || treatmentZhMap[value] || '',
-      count,
-    })
-  );
+  const clarityNotes = orderedFromList(Object.keys(CLARITY_NOTE_ZH), clarityNoteCounts, (value, count) => ({
+    value,
+    label_zh: CLARITY_NOTE_ZH[value] || '',
+    count,
+  }));
 
-  const origins = [...originCounts.entries()]
-    .filter(([, count]) => count > 0)
-    .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
-    .map(([value, count]) => ({ value, count }));
+  const tradeColors = sortedByCount(tradeColorCounts).map((x) => ({
+    ...x,
+    label_zh: TRADE_COLOR_ZH[x.value] || '',
+  }));
+
+  const origins = sortedByCount(originCounts);
+  const originDetails = sortedByCount(originDetailCounts);
+  const diamondColorGrades = sortedByCount(diamondColorGradeCounts);
+  const diamondClarities = orderedFromList(CLARITY_ORDER, diamondClarityCounts, (value, count) => ({
+    value,
+    count,
+  }));
+  const diamondTypes = sortedByCount(diamondTypeCounts);
+  const cutShapes = sortedByCount(cutShapeCounts);
+  const jewelryTypes = sortedByCount(jewelryTypeCounts);
 
   const branded = [];
   if (brandedCount > 0) {
@@ -682,7 +772,22 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     branded.push({ value: 'unbranded', label: '僅無品牌珠寶／裸石', count: unbrandedCount });
   }
 
-  return { houses, years, labs, treatments, origins, branded };
+  return {
+    houses,
+    years,
+    labs,
+    treatments,
+    clarityNotes,
+    tradeColors,
+    origins,
+    originDetails,
+    diamondColorGrades,
+    diamondClarities,
+    diamondTypes,
+    cutShapes,
+    jewelryTypes,
+    branded,
+  };
 }
 
 function populateSelectOptions() {
@@ -690,7 +795,15 @@ function populateSelectOptions() {
   const filterCtx = parseFilterContext(state.filters);
   const facets = computeFacetsFromRecords(source, filterCtx);
 
-  const setOpts = (selectEl, filterKey, firstLabel, items, formatLabel) => {
+  const setOpts = (selectEl, filterKey, firstLabel, items, formatLabel, wrapId = null) => {
+    if (!selectEl) return;
+    if (wrapId) {
+      const wrapEl = $(wrapId);
+      if (wrapEl) {
+        const hasData = items.length > 0 || Boolean(state.filters[filterKey]);
+        wrapEl.classList.toggle('hidden', !hasData);
+      }
+    }
     const prev = state.filters[filterKey] !== undefined ? String(state.filters[filterKey]) : selectEl.value;
     const opts = [`<option value="">${escapeHtml(firstLabel)}</option>`];
     for (const item of items) {
@@ -718,14 +831,78 @@ function populateSelectOptions() {
   setOpts(
     $('fTreatment'),
     'treatment',
-    '全部優化處理',
+    '全部優化處理細分',
     facets.treatments,
-    (x) => `${x.label_zh ? `${x.label_zh} ` : ''}${x.value}（${fmtInt(x.count)}）`
+    (x) => (x.label_zh ? `${x.label_zh}（${fmtInt(x.count)}）` : `${x.value}（${fmtInt(x.count)}）`)
+  );
+  setOpts(
+    $('fClarityNote'),
+    'clarityNote',
+    '全部淨度優化',
+    facets.clarityNotes,
+    (x) => (x.label_zh ? `${x.label_zh}（${fmtInt(x.count)}）` : `${x.value}（${fmtInt(x.count)}）`),
+    'wrapClarityNote'
+  );
+  setOpts(
+    $('fTradeColor'),
+    'tradeColor',
+    '全部商業色級',
+    facets.tradeColors,
+    (x) => `${x.label_zh ? `${x.label_zh} ` : ''}${x.value}（${fmtInt(x.count)}）`,
+    'wrapTradeColor'
   );
   setOpts($('fOrigin'), 'origin', '全部產地', facets.origins, (x) => {
     const zh = ORIGIN_ZH[x.value];
     return `${zh ? `${zh} (${x.value})` : x.value}（${fmtInt(x.count)}）`;
   });
+  setOpts(
+    $('fOriginDetail'),
+    'originDetail',
+    '全部細部礦區',
+    facets.originDetails,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapOriginDetail'
+  );
+  setOpts(
+    $('fDiamondColorGrade'),
+    'diamondColorGrade',
+    '全部彩鑽色級',
+    facets.diamondColorGrades,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapDiamondColorGrade'
+  );
+  setOpts(
+    $('fDiamondClarity'),
+    'diamondClarity',
+    '全部淨度',
+    facets.diamondClarities,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapDiamondClarity'
+  );
+  setOpts(
+    $('fDiamondType'),
+    'diamondType',
+    '全部 Type',
+    facets.diamondTypes,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapDiamondType'
+  );
+  setOpts(
+    $('fCutShape'),
+    'cutShape',
+    '全部切工',
+    facets.cutShapes,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapCutShape'
+  );
+  setOpts(
+    $('fJewelryType'),
+    'jewelryType',
+    '全部品項',
+    facets.jewelryTypes,
+    (x) => `${x.value}（${fmtInt(x.count)}）`,
+    'wrapJewelryType'
+  );
   setOpts(
     $('fBranded'),
     'branded',
@@ -743,7 +920,15 @@ function updateActiveFilterBadge() {
   if (f.year) active += 1;
   if (f.lab) active += 1;
   if (f.treatment) active += 1;
+  if (f.clarityNote) active += 1;
+  if (f.tradeColor) active += 1;
   if (f.origin) active += 1;
+  if (f.originDetail) active += 1;
+  if (f.diamondColorGrade) active += 1;
+  if (f.diamondClarity) active += 1;
+  if (f.diamondType) active += 1;
+  if (f.cutShape) active += 1;
+  if (f.jewelryType) active += 1;
   if (f.branded) active += 1;
   if (f.caratMin !== '' || f.caratMax !== '') active += 1;
   if (f.appendixOnly) active += 1;
@@ -824,12 +1009,26 @@ function renderDistribution() {
 }
 
 function buildTreatmentBadge(rec) {
-  if (!rec.treatment) return '<span class="badge">處理未載</span>';
-  const label = rec.treatment_zh ? `${rec.treatment_zh} ${rec.treatment}` : rec.treatment;
-  const isNatural = ['No Heat', 'No Oil', 'Natural Color'].includes(rec.treatment);
-  const isTreated = ['Heated', 'Moderate Oil', 'Significant Oil', 'Treated Color'].includes(rec.treatment);
+  if (!rec.treatment && !rec.treatment_detail) return '<span class="badge">處理未載</span>';
+  const detail = rec.treatment_detail;
+  const label = detail && TREATMENT_DETAIL_ZH[detail]
+    ? TREATMENT_DETAIL_ZH[detail]
+    : rec.treatment_zh
+      ? `${rec.treatment_zh} ${rec.treatment}`
+      : rec.treatment || detail;
+  const isNatural = ['No Heat', 'No Oil', 'Natural Color'].includes(detail || rec.treatment);
+  const isTreated =
+    ['Heated', 'Moderate Oil', 'Significant Oil', 'Treated Color'].includes(rec.treatment) ||
+    String(detail || '').startsWith('H(') ||
+    detail === 'Mixed (No Heat + Heated)';
   const cls = isNatural ? 'badge badge-success' : isTreated ? 'badge badge-warn' : 'badge';
-  return `<span class="${cls}">${escapeHtml(label)}</span>`;
+  const main = `<span class="${cls}">${escapeHtml(label)}</span>`;
+  if (rec.clarity_note) {
+    const cLabel = rec.clarity_note_zh || rec.clarity_note;
+    const cCls = rec.clarity_note === 'No Clarity Enhancement' ? 'badge badge-success' : 'badge badge-info';
+    return `${main} <span class="${cCls}">${escapeHtml(cLabel)}</span>`;
+  }
+  return main;
 }
 
 function buildCertBadges(rec) {
@@ -1434,6 +1633,8 @@ function buildExportRows(records) {
     產地: r.origin || '',
     細部礦區: r.origin_detail || '',
     優化處理: r.treatment_zh ? `${r.treatment_zh} (${r.treatment})` : r.treatment || '',
+    優化處理細分: r.treatment_detail_zh || r.treatment_detail || '',
+    淨度優化備註: r.clarity_note_zh || r.clarity_note || '',
     國際證書機構: r.certificate_labs.join(', '),
     證書明細: r.certificates
       .map((c) => `${c.lab}${c.report_number ? ` #${c.report_number}` : ''}${c.report_year ? ` (${c.report_year})` : ''}${c.has_appendix ? ` [${c.appendix_type || 'Appendix'}]` : ''}`)
@@ -1545,7 +1746,15 @@ function clearFilterStateAndUI() {
     year: '',
     lab: '',
     treatment: '',
+    clarityNote: '',
+    tradeColor: '',
     origin: '',
+    originDetail: '',
+    diamondColorGrade: '',
+    diamondClarity: '',
+    diamondType: '',
+    cutShape: '',
+    jewelryType: '',
     branded: '',
     caratMin: '',
     caratMax: '',
@@ -1557,7 +1766,15 @@ function clearFilterStateAndUI() {
   $('fYear').value = '';
   $('fLab').value = '';
   $('fTreatment').value = '';
+  $('fClarityNote').value = '';
+  $('fTradeColor').value = '';
   $('fOrigin').value = '';
+  $('fOriginDetail').value = '';
+  $('fDiamondColorGrade').value = '';
+  $('fDiamondClarity').value = '';
+  $('fDiamondType').value = '';
+  $('fCutShape').value = '';
+  $('fJewelryType').value = '';
   $('fBranded').value = '';
   $('fCaratMin').value = '';
   $('fCaratMax').value = '';
@@ -1674,7 +1891,15 @@ function bindEvents() {
     ['fYear', 'year'],
     ['fLab', 'lab'],
     ['fTreatment', 'treatment'],
+    ['fClarityNote', 'clarityNote'],
+    ['fTradeColor', 'tradeColor'],
     ['fOrigin', 'origin'],
+    ['fOriginDetail', 'originDetail'],
+    ['fDiamondColorGrade', 'diamondColorGrade'],
+    ['fDiamondClarity', 'diamondClarity'],
+    ['fDiamondType', 'diamondType'],
+    ['fCutShape', 'cutShape'],
+    ['fJewelryType', 'jewelryType'],
     ['fBranded', 'branded'],
   ]) {
     $(id).addEventListener('change', (e) => {
