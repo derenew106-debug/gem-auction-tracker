@@ -62,63 +62,18 @@
       <div class="filter-body collapsed" id="filterBody">
         <div class="filter-grid">
           <div class="filter-field">
-            <label class="filter-label" for="fKeyword">關鍵字搜尋（標題／色名／礦區／證號／品牌）</label>
-            <input type="search" id="fKeyword" class="field-input" placeholder="如：Mogok、Pigeon's Blood、Cartier、120685..." />
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fHouse">拍賣行</label>
-            <select id="fHouse" class="field-select">
-              <option value="">全部拍賣行</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fYear">拍賣年份</label>
-            <select id="fYear" class="field-select">
-              <option value="">全部年份（2022–2026）</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fLab">國際鑑定證書機構（8 大白名單）</label>
-            <select id="fLab" class="field-select">
-              <option value="">全部國際證書</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fTreatment">優化處理細分（含 H(a/b/c) 殘留）</label>
-            <select id="fTreatment" class="field-select">
-              <option value="">全部處理狀態</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapClarityNote">
-            <label class="filter-label" for="fClarityNote">淨度優化／油・樹脂（非祖母綠）</label>
-            <select id="fClarityNote" class="field-select">
-              <option value="">全部淨度優化</option>
-            </select>
+            <label class="filter-label">主石克拉區間（ct）</label>
+            <div class="carat-range-row">
+              <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小" aria-label="最小克拉" />
+              <span class="carat-sep">–</span>
+              <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大" aria-label="最大克拉" />
+            </div>
           </div>
 
           <div class="filter-field hidden" id="wrapTradeColor">
             <label class="filter-label" for="fTradeColor">商業色級／特殊稱號</label>
             <select id="fTradeColor" class="field-select">
               <option value="">全部商業色級</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fOrigin">產地</label>
-            <select id="fOrigin" class="field-select">
-              <option value="">全部產地</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapOriginDetail">
-            <label class="filter-label" for="fOriginDetail">細部礦區</label>
-            <select id="fOriginDetail" class="field-select">
-              <option value="">全部細部礦區</option>
             </select>
           </div>
 
@@ -143,17 +98,38 @@
             </select>
           </div>
 
+          <div class="filter-field">
+            <label class="filter-label" for="fTreatment">優化處理細分（含 H(a/b/c) 殘留）</label>
+            <select id="fTreatment" class="field-select">
+              <option value="">全部處理狀態</option>
+            </select>
+          </div>
+
+          <div class="filter-field hidden" id="wrapClarityNote">
+            <label class="filter-label" for="fClarityNote">淨度優化／油・樹脂（非祖母綠）</label>
+            <select id="fClarityNote" class="field-select">
+              <option value="">全部淨度優化</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fOrigin">產地</label>
+            <select id="fOrigin" class="field-select">
+              <option value="">全部產地</option>
+            </select>
+          </div>
+
+          <div class="filter-field hidden" id="wrapOriginDetail">
+            <label class="filter-label" for="fOriginDetail">細部礦區</label>
+            <select id="fOriginDetail" class="field-select">
+              <option value="">全部細部礦區</option>
+            </select>
+          </div>
+
           <div class="filter-field hidden" id="wrapCutShape">
             <label class="filter-label" for="fCutShape">切工形狀</label>
             <select id="fCutShape" class="field-select">
               <option value="">全部切工</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapJewelryType">
-            <label class="filter-label" for="fJewelryType">珠寶品項</label>
-            <select id="fJewelryType" class="field-select">
-              <option value="">全部品項</option>
             </select>
           </div>
 
@@ -165,22 +141,41 @@
               <option value="unbranded">僅無品牌珠寶／裸石</option>
             </select>
           </div>
+        </div>
+
+        <div class="filter-grid filter-grid-compact">
+          <div class="filter-field">
+            <label class="filter-label" for="fKeyword">關鍵字搜尋（標題／色名／礦區／證號／品牌）</label>
+            <input type="search" id="fKeyword" class="field-input" placeholder="如：Mogok、Pigeon's Blood、Cartier、120685..." />
+          </div>
 
           <div class="filter-field">
-            <label class="filter-label">主石克拉區間（ct）</label>
-            <div class="carat-range-row">
-              <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小" aria-label="最小克拉" />
-              <span class="carat-sep">–</span>
-              <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大" aria-label="最大克拉" />
-            </div>
+            <label class="filter-label" for="fHouse">拍賣行</label>
+            <select id="fHouse" class="field-select">
+              <option value="">全部拍賣行</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fYear">拍賣年份</label>
+            <select id="fYear" class="field-select">
+              <option value="">全部年份（2022–2026）</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fLab">國際鑑定證書機構（8 大白名單）</label>
+            <select id="fLab" class="field-select">
+              <option value="">全部國際證書</option>
+            </select>
           </div>
         </div>
 
-        <!-- 結構快選（預設單石+成對，多顆預設排除） -->
+        <!-- 結構快選（預設單主石，成對與多顆預設排除） -->
         <div class="chip-row" aria-label="珠寶結構篩選">
           <span class="chip-group-label">珠寶結構：</span>
           <button type="button" class="chip-btn active" data-struct="single" aria-pressed="true">單主石 (single)</button>
-          <button type="button" class="chip-btn active" data-struct="pair" aria-pressed="true">成對 / 雙主石 (pair)</button>
+          <button type="button" class="chip-btn" data-struct="pair" aria-pressed="false">成對 / 雙主石 (pair)</button>
           <button type="button" class="chip-btn" data-struct="multi" aria-pressed="false">多顆 / 套組 (multi・不計入單石均價)</button>
           <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">僅顯示含 Appendix 附信</button>
         </div>
@@ -197,7 +192,7 @@
         </div>
 
         <div class="filter-footer-row">
-          <span class="panel-sub" id="filterStatusHint">預設顯示「單主石＋成對」，多顆套鍊／套組預設隱藏且永不混入單主石每克拉統計。</span>
+          <span class="panel-sub" id="filterStatusHint">預設顯示「單主石」，成對／雙主石與多顆套組預設隱藏且 multi 永不混入單主石每克拉統計。</span>
           <button type="button" class="btn-outline" id="btnResetFilters">重設全部篩選條件</button>
         </div>
       </div>

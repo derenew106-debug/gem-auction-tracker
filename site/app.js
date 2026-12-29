@@ -114,11 +114,10 @@ const state = {
     diamondClarity: '',
     diamondType: '',
     cutShape: '',
-    jewelryType: '',
     branded: '',
     caratMin: '',
     caratMax: '',
-    structs: new Set(['single', 'pair']), // 預設單主石＋成對；多顆預設排除
+    structs: new Set(['single']), // 預設僅單主石；成對與多顆預設排除
     appendixOnly: false,
   },
   sort: 'realized_desc',
@@ -464,7 +463,6 @@ function recordMatchesFilters(r, ctx, excludeKey = null) {
   if (excludeKey !== 'diamondClarity' && f.diamondClarity && r.diamond_clarity !== f.diamondClarity) return false;
   if (excludeKey !== 'diamondType' && f.diamondType && r.diamond_type !== f.diamondType) return false;
   if (excludeKey !== 'cutShape' && f.cutShape && r.cut_shape !== f.cutShape) return false;
-  if (excludeKey !== 'jewelryType' && f.jewelryType && r.jewelry_type !== f.jewelryType) return false;
   if (excludeKey !== 'branded' && f.branded === 'branded' && !r.is_branded) return false;
   if (excludeKey !== 'branded' && f.branded === 'unbranded' && r.is_branded) return false;
   if (f.appendixOnly && !r.has_appendix) return false;
@@ -654,7 +652,6 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   const diamondClarityCounts = new Map();
   const diamondTypeCounts = new Map();
   const cutShapeCounts = new Map();
-  const jewelryTypeCounts = new Map();
   let brandedCount = 0;
   let unbrandedCount = 0;
 
@@ -685,7 +682,6 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     }
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondType')) inc(diamondTypeCounts, r.diamond_type);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'cutShape')) inc(cutShapeCounts, r.cut_shape);
-    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'jewelryType')) inc(jewelryTypeCounts, r.jewelry_type);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'branded')) {
       if (r.is_branded) brandedCount += 1;
       else unbrandedCount += 1;
@@ -762,7 +758,6 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   }));
   const diamondTypes = sortedByCount(diamondTypeCounts);
   const cutShapes = sortedByCount(cutShapeCounts);
-  const jewelryTypes = sortedByCount(jewelryTypeCounts);
 
   const branded = [];
   if (brandedCount > 0) {
@@ -785,7 +780,6 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     diamondClarities,
     diamondTypes,
     cutShapes,
-    jewelryTypes,
     branded,
   };
 }
@@ -896,14 +890,6 @@ function populateSelectOptions() {
     'wrapCutShape'
   );
   setOpts(
-    $('fJewelryType'),
-    'jewelryType',
-    '全部品項',
-    facets.jewelryTypes,
-    (x) => `${x.value}（${fmtInt(x.count)}）`,
-    'wrapJewelryType'
-  );
-  setOpts(
     $('fBranded'),
     'branded',
     '全部（含品牌與無品牌）',
@@ -928,11 +914,10 @@ function updateActiveFilterBadge() {
   if (f.diamondClarity) active += 1;
   if (f.diamondType) active += 1;
   if (f.cutShape) active += 1;
-  if (f.jewelryType) active += 1;
   if (f.branded) active += 1;
   if (f.caratMin !== '' || f.caratMax !== '') active += 1;
   if (f.appendixOnly) active += 1;
-  if (f.structs.has('multi') || !f.structs.has('single') || !f.structs.has('pair')) active += 1;
+  if (f.structs.has('multi') || f.structs.has('pair') || !f.structs.has('single')) active += 1;
   $('activeFilterBadge').textContent = active > 0 ? `已啟用 ${active} 項` : '預設';
   const tbReset = $('btnResetFiltersToolbar');
   if (tbReset) {
@@ -1754,11 +1739,10 @@ function clearFilterStateAndUI() {
     diamondClarity: '',
     diamondType: '',
     cutShape: '',
-    jewelryType: '',
     branded: '',
     caratMin: '',
     caratMax: '',
-    structs: new Set(['single', 'pair']),
+    structs: new Set(['single']),
     appendixOnly: false,
   };
   $('fKeyword').value = '';
@@ -1774,7 +1758,6 @@ function clearFilterStateAndUI() {
   $('fDiamondClarity').value = '';
   $('fDiamondType').value = '';
   $('fCutShape').value = '';
-  $('fJewelryType').value = '';
   $('fBranded').value = '';
   $('fCaratMin').value = '';
   $('fCaratMax').value = '';
@@ -1899,7 +1882,6 @@ function bindEvents() {
     ['fDiamondClarity', 'diamondClarity'],
     ['fDiamondType', 'diamondType'],
     ['fCutShape', 'cutShape'],
-    ['fJewelryType', 'jewelryType'],
     ['fBranded', 'branded'],
   ]) {
     $(id).addEventListener('change', (e) => {

@@ -409,6 +409,26 @@ img {
   margin-top: 12px;
 }
 
+.filter-grid-compact {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  gap: 8px;
+}
+
+.filter-grid-compact .filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.filter-grid-compact .field-input,
+.filter-grid-compact .field-select {
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
 .filter-body.collapsed {
   display: none;
 }
