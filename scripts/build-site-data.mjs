@@ -60,6 +60,7 @@ export const SHARD_COLUMNS = Object.freeze([
   'color',
   'trade_color',
   'color_desc',
+  'optical_effect',
   'diamond_color_grade',
   'diamond_clarity',
   'diamond_type',
@@ -173,6 +174,7 @@ function deriveTradeColor(rec) {
   const text = [rec.title, rec.subtitle, rec.description].filter(Boolean).join(' ');
 
   if (cat === 'ruby') {
+    if (/p(?:igeon|iegon|igeons)'?s?\s*blood/i.test(text)) return "Pigeon's Blood";
     if (/\bvivid\s+red\b/i.test(text)) return 'Vivid Red';
     if (/\bsunrise\b/i.test(text)) return 'Sunrise';
     if (/\bcrimson\b/i.test(text)) return 'Crimson';
@@ -199,9 +201,11 @@ function deriveTradeColor(rec) {
     if (/\bvivid\s+blue\b/i.test(text)) return 'Vivid Blue';
     if (/\bvibrant\s+red\b/i.test(text)) return 'Vibrant Red';
     if (/\bpeacock\s+blue\b/i.test(text)) return 'Peacock Blue';
+    if (/grs[- ]type\s+["'\u201c\u201d]?lavender\b/i.test(text)) return 'Lavender';
     return null;
   }
   if (cat === 'paraiba') {
+    if (/\bvibrant\s+sky\s+blue\b/i.test(text)) return 'Vibrant Sky Blue';
     if (/grs[- ]type\s+["'\u201c\u201d]?para[ií]ba|\bneon\s+(?:blue[- ]?green|greenish[- ]?blue|blue)\b/i.test(text)) {
       return 'GRS-type Paraiba';
     }
@@ -217,8 +221,19 @@ function deriveColorDesc(rec) {
   if (/\bold\s+mine\b/i.test(text)) return 'Old Mine';
   if (/\bclassic\s+(?:burmese|mogok|kashmir|colombian|ceylon|sri\s+lankan|cornflower|royal|muzo)/i.test(text)) return 'Classic';
   if (/\bvivid\b/i.test(text)) return 'Vivid';
+  if (/\bvibrant\s+(?:red|blue|green|pink|yellow|orange|purple|violet|sky|colou?r|hue|tone)/i.test(text)) return 'Vibrant';
   if (/\bintense\b/i.test(text)) return 'Intense';
   if (/\brich\s+(?:red|blue|green|pink|crimson|saturated|color|colour)/i.test(text)) return 'Rich';
+  return null;
+}
+
+function deriveOpticalEffect(rec) {
+  if (rec.gem_category === 'colored_diamond') return null;
+  const text = [rec.title, rec.subtitle, rec.description].filter(Boolean).join(' ');
+  if (/\bstar\s+(?:sapphire|ruby|emerald|corundum)|\basterism\b/i.test(text)) return 'Star';
+  if (/\bcat'?s[- ]eye\b|\bchatoyan(?:cy|t)\b/i.test(text)) return "Cat's Eye";
+  if (/\bcolou?r[- ]change\b|\balexandrite\s+effect\b/i.test(text)) return 'Color Change';
+  if (/\bbi[- ]?colou?r\b|\bparti[- ]?colou?r\b/i.test(text)) return 'Bi-color';
   return null;
 }
 
@@ -243,6 +258,7 @@ function toColumnarRow(rec, detailChunkFile) {
     rec.color || null,
     deriveTradeColor(rec),
     deriveColorDesc(rec),
+    deriveOpticalEffect(rec),
     rec.diamond_color_grade || null,
     rec.diamond_clarity || null,
     rec.diamond_type || null,

@@ -37,11 +37,13 @@ const TRADE_COLOR_ZH = {
   'Verdant Green': '翠綠',
   'Neon Blue-Green': '霓虹藍綠',
   'GRS-type Paraiba': 'GRS 帕拉依巴色',
+  'Vibrant Sky Blue': '生機天藍',
   Jedi: '絕地武士',
   'Cobalt Blue': '鈷藍',
   'Hot Pink': '熱粉紅',
   'Vivid Pink': '鮮豔粉紅',
   'Vibrant Red': '生機紅',
+  Lavender: '薰衣草紫',
 };
 
 const ORIGIN_ZH = {
@@ -111,8 +113,16 @@ const COLOR_DESC_ZH = {
   'Old Mine': '老礦 Old Mine',
   Classic: '經典 Classic',
   Vivid: '鮮豔 Vivid',
+  Vibrant: '生機 Vibrant',
   Intense: '濃郁 Intense',
   Rich: '飽滿 Rich',
+};
+
+const OPTICAL_EFFECT_ZH = {
+  Star: '星光 Star',
+  'Color Change': '變色 Color Change',
+  'Bi-color': '雙色 Bi-color',
+  "Cat's Eye": "貓眼 Cat's Eye",
 };
 
 const LAB_TIER_ORDER = [
@@ -174,6 +184,7 @@ const state = {
     clarityNote: '',
     tradeColor: '',
     colorDesc: '',
+    opticalEffect: '',
     origin: '',
     originDetail: '',
     diamondColorGrade: '',
@@ -339,6 +350,7 @@ function hydrateShard(shardPayload, manifest) {
       color: get('color'),
       trade_color: get('trade_color'),
       color_desc: get('color_desc') || null,
+      optical_effect: get('optical_effect') || null,
       diamond_color_grade: get('diamond_color_grade'),
       diamond_clarity: get('diamond_clarity'),
       diamond_type: get('diamond_type'),
@@ -397,6 +409,8 @@ function hydrateShard(shardPayload, manifest) {
       TRADE_COLOR_ZH[rec.trade_color],
       rec.color_desc,
       COLOR_DESC_ZH[rec.color_desc],
+      rec.optical_effect,
+      OPTICAL_EFFECT_ZH[rec.optical_effect],
       rec.diamond_color_grade,
       rec.diamond_clarity,
       rec.diamond_type,
@@ -540,6 +554,7 @@ function recordMatchesFilters(r, ctx, excludeKey = null) {
   if (excludeKey !== 'clarityNote' && f.clarityNote && r.clarity_note !== f.clarityNote) return false;
   if (excludeKey !== 'tradeColor' && f.tradeColor && r.trade_color !== f.tradeColor) return false;
   if (excludeKey !== 'colorDesc' && f.colorDesc && r.color_desc !== f.colorDesc) return false;
+  if (excludeKey !== 'opticalEffect' && f.opticalEffect && r.optical_effect !== f.opticalEffect) return false;
   if (excludeKey !== 'origin' && f.origin && r.origin !== f.origin) return false;
   if (excludeKey !== 'originDetail' && f.originDetail && r.origin_detail !== f.originDetail) return false;
   if (excludeKey !== 'diamondColorGrade' && f.diamondColorGrade && r.diamond_color_grade !== f.diamondColorGrade) return false;
@@ -731,6 +746,7 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   const clarityNoteCounts = new Map();
   const tradeColorCounts = new Map();
   const colorDescCounts = new Map();
+  const opticalEffectCounts = new Map();
   const originCounts = new Map();
   const originDetailCounts = new Map();
   const diamondColorGradeCounts = new Map();
@@ -759,6 +775,7 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'clarityNote')) inc(clarityNoteCounts, r.clarity_note);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'tradeColor')) inc(tradeColorCounts, r.trade_color);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'colorDesc')) inc(colorDescCounts, r.color_desc);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'opticalEffect')) inc(opticalEffectCounts, r.optical_effect);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) inc(originCounts, r.origin);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'originDetail')) inc(originDetailCounts, r.origin_detail);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondColorGrade')) {
@@ -848,6 +865,12 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     count,
   }));
 
+  const opticalEffects = orderedFromList(Object.keys(OPTICAL_EFFECT_ZH), opticalEffectCounts, (value, count) => ({
+    value,
+    label_zh: OPTICAL_EFFECT_ZH[value] || value,
+    count,
+  }));
+
   const origins = sortedByCount(originCounts);
   const originDetails = sortedByCount(originDetailCounts);
   const diamondColorGrades = sortedByCount(diamondColorGradeCounts);
@@ -875,6 +898,7 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     clarityNotes,
     tradeColors,
     colorDescs,
+    opticalEffects,
     origins,
     originDetails,
     diamondColorGrades,
@@ -962,6 +986,14 @@ function populateSelectOptions() {
     (x) => `${x.label_zh}（${fmtInt(x.count)}）`,
     'wrapColorDesc'
   );
+  setOpts(
+    $('fOpticalEffect'),
+    'opticalEffect',
+    '全部效應',
+    facets.opticalEffects,
+    (x) => `${x.label_zh}（${fmtInt(x.count)}）`,
+    'wrapOpticalEffect'
+  );
   setOpts($('fOrigin'), 'origin', '全部產地', facets.origins, (x) => {
     const zh = ORIGIN_ZH[x.value];
     return `${zh ? `${zh} (${x.value})` : x.value}（${fmtInt(x.count)}）`;
@@ -1029,6 +1061,7 @@ function updateActiveFilterBadge() {
   if (f.clarityNote) active += 1;
   if (f.tradeColor) active += 1;
   if (f.colorDesc) active += 1;
+  if (f.opticalEffect) active += 1;
   if (f.origin) active += 1;
   if (f.originDetail) active += 1;
   if (f.diamondColorGrade) active += 1;
@@ -1042,6 +1075,7 @@ function updateActiveFilterBadge() {
   $('activeFilterBadge').textContent = active > 0 ? `已啟用 ${active} 項` : '預設';
   const moreActive = [
     f.colorDesc,
+    f.opticalEffect,
     f.clarityNote,
     f.originDetail,
     f.diamondColorGrade,
@@ -1246,6 +1280,9 @@ function buildColorLabel(rec) {
   }
   if (rec.color_desc && !(rec.trade_color && rec.trade_color.includes(rec.color_desc))) {
     parts.push(`<span class="badge badge-info">${escapeHtml(COLOR_DESC_ZH[rec.color_desc] || rec.color_desc)}</span>`);
+  }
+  if (rec.optical_effect) {
+    parts.push(`<span class="badge badge-cert-multi">${escapeHtml(OPTICAL_EFFECT_ZH[rec.optical_effect] || rec.optical_effect)}</span>`);
   }
   return parts.join('');
 }
@@ -1823,6 +1860,7 @@ function buildExportRows(records) {
     優化處理細分: r.treatment_detail_zh || r.treatment_detail || '',
     淨度優化備註: r.clarity_note_zh || r.clarity_note || '',
     客觀色調形容: r.color_desc || '',
+    光學效應: r.optical_effect ? OPTICAL_EFFECT_ZH[r.optical_effect] || r.optical_effect : '',
     國際證書機構: r.certificate_labs.join(', '),
     證書家數: r.cert_count_label || (r.cert_lab_count === 1 ? '單證' : ''),
     證書層級: LAB_TIER_META[r.lab_tier]?.label || '',
@@ -1943,6 +1981,7 @@ function clearFilterStateAndUI() {
     clarityNote: '',
     tradeColor: '',
     colorDesc: '',
+    opticalEffect: '',
     origin: '',
     originDetail: '',
     diamondColorGrade: '',
@@ -1964,6 +2003,7 @@ function clearFilterStateAndUI() {
   $('fClarityNote').value = '';
   $('fTradeColor').value = '';
   $('fColorDesc').value = '';
+  $('fOpticalEffect').value = '';
   $('fOrigin').value = '';
   $('fOriginDetail').value = '';
   $('fDiamondColorGrade').value = '';
@@ -2107,6 +2147,7 @@ function bindEvents() {
     ['fClarityNote', 'clarityNote'],
     ['fTradeColor', 'tradeColor'],
     ['fColorDesc', 'colorDesc'],
+    ['fOpticalEffect', 'opticalEffect'],
     ['fOrigin', 'origin'],
     ['fOriginDetail', 'originDetail'],
     ['fDiamondColorGrade', 'diamondColorGrade'],
