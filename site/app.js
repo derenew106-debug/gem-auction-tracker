@@ -892,7 +892,7 @@ function renderCards(items) {
       const ppcRealized = r.price_per_carat_realized_twd ? `${fmtTwd(r.price_per_carat_realized_twd)} / ct` : '—';
       const ppcHammer = r.price_per_carat_hammer_twd ? `${fmtTwd(r.price_per_carat_hammer_twd)} / ct` : '—';
 
-      return `<article class="lot-card" data-record-id="${escapeHtml(r.id)}">
+      return `<article class="lot-card${r.brand_signed ? ' lot-card-branded' : ''}" data-record-id="${escapeHtml(r.id)}">
         <div class="lot-img-box" data-open-lightbox="${escapeHtml(r.id)}" role="button" tabindex="0" aria-label="放大檢視 ${escapeHtml(r.title)} 圖片">
           ${
             imgUrl
@@ -908,7 +908,7 @@ function renderCards(items) {
             <span>${escapeHtml(r.sale_date)}・${escapeHtml(r.sale_location || '—')}${
         r.lot_number ? `・Lot ${escapeHtml(r.lot_number)}` : ''
       }</span>
-            ${r.brand_signed ? `<span class="badge badge-dark">${escapeHtml(r.brand_signed)}</span>` : ''}
+            ${r.brand_signed ? `<span class="badge badge-brand">★ 品牌：${escapeHtml(r.brand_signed)}</span>` : ''}
           </div>
           <h3 class="lot-title" data-open-detail="${escapeHtml(r.id)}">${escapeHtml(r.title)}${
         r.price_per_carat_realized_twd
@@ -985,7 +985,7 @@ function renderTableRows(items) {
       const ppcR = r.price_per_carat_realized_twd ? fmtTwd(r.price_per_carat_realized_twd) : '—';
       const ppcH = r.price_per_carat_hammer_twd ? fmtTwd(r.price_per_carat_hammer_twd) : '—';
 
-      return `<tr>
+      return `<tr${r.brand_signed ? ' class="tr-branded"' : ''}>
         <td>
           <div class="tbl-item-cell">
             ${
@@ -994,6 +994,11 @@ function renderTableRows(items) {
                 : '<div class="tbl-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">無圖</div>'
             }
             <div>
+              ${
+                r.brand_signed
+                  ? `<div style="margin-bottom:4px;"><span class="badge badge-brand">★ 品牌：${escapeHtml(r.brand_signed)}</span></div>`
+                  : ''
+              }
               <div class="tbl-title" data-open-detail="${escapeHtml(r.id)}">${escapeHtml(r.title)}${
         r.price_per_carat_realized_twd
           ? ` <span class="badge badge-ppc">克拉價 ${fmtTwd(r.price_per_carat_realized_twd)} / ct</span>`
@@ -1004,11 +1009,6 @@ function renderTableRows(items) {
         r.sale_date
       )}${r.lot_number ? `・Lot ${escapeHtml(r.lot_number)}` : ''}
               </div>
-              ${
-                r.brand_signed
-                  ? `<div style="margin-top:4px;"><span class="badge badge-dark">${escapeHtml(r.brand_signed)}</span></div>`
-                  : ''
-              }
             </div>
           </div>
         </td>
@@ -1029,8 +1029,10 @@ function renderTableRows(items) {
           <div style="font-weight:600;">${escapeHtml(fmtOriginLabel(r.origin, r.origin_detail))}</div>
           <div style="margin-top:4px;">${buildTreatmentBadge(r)}</div>
         </td>
-        <td>
-          <div class="lot-certs-line">${buildCertBadges(r)}</div>
+        <td class="tbl-price-cell">
+          <div class="tbl-price-main">含佣 ${ppcR}</div>
+          <div class="tbl-price-sub">落槌 ${ppcH}</div>
+          ${r.exclude_from_single_stats ? '<div class="tbl-sub">multi 不計入單石均價</div>' : ''}
         </td>
         <td class="tbl-price-cell">
           <div class="tbl-price-main" title="原幣成交價（含佣）">含佣 ${escapeHtml(
@@ -1043,10 +1045,8 @@ function renderTableRows(items) {
           <div class="tbl-price-main">含佣 ${fmtTwd(r.realized_price_twd)}</div>
           <div class="tbl-price-sub">落槌 ${fmtTwd(r.hammer_price_twd)}</div>
         </td>
-        <td class="tbl-price-cell">
-          <div class="tbl-price-main">含佣 ${ppcR}</div>
-          <div class="tbl-price-sub">落槌 ${ppcH}</div>
-          ${r.exclude_from_single_stats ? '<div class="tbl-sub">multi 不計入單石均價</div>' : ''}
+        <td>
+          <div class="lot-certs-line">${buildCertBadges(r)}</div>
         </td>
         <td>
           <div class="tbl-actions">
@@ -1263,9 +1263,11 @@ async function openDetailModal(recordId) {
           <div class="spec-row"><div class="spec-k">優化處理</div><div class="spec-v">${
             rec.treatment ? escapeHtml(`${rec.treatment_zh || ''} (${rec.treatment})`.trim()) : '未標示'
           }</div></div>
-          <div class="spec-row"><div class="spec-k">大牌簽名</div><div class="spec-v">${escapeHtml(
-            rec.brand_signed || '無簽名'
-          )}</div></div>
+          <div class="spec-row"><div class="spec-k">品牌</div><div class="spec-v">${
+            rec.brand_signed
+              ? `<span class="badge badge-brand">★ ${escapeHtml(rec.brand_signed)}</span>`
+              : '無品牌'
+          }</div></div>
           <div class="spec-row"><div class="spec-k">原幣估價區間</div><div class="spec-v">${
             rec.estimate_low_orig || rec.estimate_high_orig
               ? `${escapeHtml(fmtOrig(rec.currency, rec.estimate_low_orig))} – ${escapeHtml(
@@ -1393,7 +1395,7 @@ function buildExportRows(records) {
       .map((c) => `${c.lab}${c.report_number ? ` #${c.report_number}` : ''}${c.report_year ? ` (${c.report_year})` : ''}${c.has_appendix ? ` [${c.appendix_type || 'Appendix'}]` : ''}`)
       .join(' ; '),
     含Appendix附信: r.has_appendix ? '是' : '否',
-    大牌簽名: r.brand_signed || '',
+    品牌: r.brand_signed || '',
     計價幣別: r.currency,
     原幣估價低標: r.estimate_low_orig ?? '',
     原幣估價高標: r.estimate_high_orig ?? '',
