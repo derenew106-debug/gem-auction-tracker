@@ -429,6 +429,61 @@ img {
   font-size: 12.5px;
 }
 
+.carat-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.carat-range-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.carat-range-inline .field-input {
+  width: 88px;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.filter-grid-core {
+  margin-top: 10px;
+}
+
+@media (min-width: 900px) {
+  .filter-grid-core {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  }
+
+  .filter-more-body .filter-grid-compact {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  }
+}
+
+.filter-chips-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+
+.btn-more-filters {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.filter-more-body {
+  margin-top: 10px;
+}
+
 .filter-body.collapsed {
   display: none;
 }

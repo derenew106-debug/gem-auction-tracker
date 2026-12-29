@@ -1040,6 +1040,24 @@ function updateActiveFilterBadge() {
   if (f.appendixOnly) active += 1;
   if (f.structs.has('multi') || f.structs.has('pair') || !f.structs.has('single')) active += 1;
   $('activeFilterBadge').textContent = active > 0 ? `已啟用 ${active} 項` : '預設';
+  const moreActive = [
+    f.colorDesc,
+    f.clarityNote,
+    f.originDetail,
+    f.diamondColorGrade,
+    f.diamondClarity,
+    f.diamondType,
+    f.labTier,
+    f.keyword.trim(),
+    f.house,
+    f.year,
+    f.lab,
+  ].filter(Boolean).length;
+  const moreBadge = $('moreFilterBadge');
+  if (moreBadge) {
+    moreBadge.textContent = String(moreActive);
+    moreBadge.classList.toggle('hidden', moreActive === 0);
+  }
   const tbReset = $('btnResetFiltersToolbar');
   if (tbReset) {
     tbReset.textContent = active > 0 ? `重設篩選 (${active})` : '重設篩選';
@@ -2051,6 +2069,16 @@ function bindEvents() {
     const body = $('filterBody');
     const isCollapsed = body.classList.toggle('collapsed');
     $('btnToggleFilters').setAttribute('aria-expanded', String(!isCollapsed));
+  });
+
+  // 桌機「更多篩選」展開/收合
+  $('btnToggleMoreFilters')?.addEventListener('click', () => {
+    const more = $('moreFiltersBody');
+    const btn = $('btnToggleMoreFilters');
+    if (!more || !btn) return;
+    const isHidden = more.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(!isHidden));
+    btn.firstChild.textContent = isHidden ? '▾ 更多篩選 ' : '▴ 收合篩選 ';
   });
 
   // 重設篩選

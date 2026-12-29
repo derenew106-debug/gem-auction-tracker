@@ -60,73 +60,37 @@
       </div>
 
       <div class="filter-body collapsed" id="filterBody">
-        <!-- 克拉快捷級距 -->
-        <div class="chip-row" aria-label="克拉快捷級距" style="margin-top: 0;">
-          <span class="chip-group-label">克拉快選：</span>
-          <button type="button" class="chip-btn active" data-carat-preset="">不限</button>
-          <button type="button" class="chip-btn" data-carat-preset="0-1">&lt; 1 ct</button>
-          <button type="button" class="chip-btn" data-carat-preset="1-3">1–3 ct</button>
-          <button type="button" class="chip-btn" data-carat-preset="3-5">3–5 ct</button>
-          <button type="button" class="chip-btn" data-carat-preset="5-10">5–10 ct</button>
-          <button type="button" class="chip-btn" data-carat-preset="10-99999">10 ct+</button>
+        <!-- 第 1 排：克拉快選 ＋ 區間輸入（合併為單一列） -->
+        <div class="carat-inline-bar" aria-label="克拉篩選">
+          <div class="chip-row" style="margin-top:0;">
+            <span class="chip-group-label">克拉：</span>
+            <button type="button" class="chip-btn active" data-carat-preset="">不限</button>
+            <button type="button" class="chip-btn" data-carat-preset="0-1">&lt; 1 ct</button>
+            <button type="button" class="chip-btn" data-carat-preset="1-3">1–3 ct</button>
+            <button type="button" class="chip-btn" data-carat-preset="3-5">3–5 ct</button>
+            <button type="button" class="chip-btn" data-carat-preset="5-10">5–10 ct</button>
+            <button type="button" class="chip-btn" data-carat-preset="10-99999">10 ct+</button>
+          </div>
+          <div class="carat-range-inline">
+            <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小 ct" aria-label="最小克拉" />
+            <span class="carat-sep">–</span>
+            <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大 ct" aria-label="最大克拉" />
+          </div>
         </div>
 
-        <div class="filter-grid">
-          <div class="filter-field">
-            <label class="filter-label">主石克拉區間（ct）</label>
-            <div class="carat-range-row">
-              <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小" aria-label="最小克拉" />
-              <span class="carat-sep">–</span>
-              <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大" aria-label="最大克拉" />
-            </div>
-          </div>
-
+        <!-- 第 2 排：核心 5 欄（自動等寬，無孤兒格） -->
+        <div class="filter-grid filter-grid-core">
           <div class="filter-field hidden" id="wrapTradeColor">
-            <label class="filter-label" for="fTradeColor">商業色級／特殊稱號</label>
+            <label class="filter-label" for="fTradeColor">商業色級</label>
             <select id="fTradeColor" class="field-select">
               <option value="">全部商業色級</option>
             </select>
           </div>
 
-          <div class="filter-field hidden" id="wrapColorDesc">
-            <label class="filter-label" for="fColorDesc">客觀色調／歷史形容</label>
-            <select id="fColorDesc" class="field-select">
-              <option value="">全部形容詞</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapDiamondColorGrade">
-            <label class="filter-label" for="fDiamondColorGrade">彩鑽色級</label>
-            <select id="fDiamondColorGrade" class="field-select">
-              <option value="">全部彩鑽色級</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapDiamondClarity">
-            <label class="filter-label" for="fDiamondClarity">彩鑽淨度</label>
-            <select id="fDiamondClarity" class="field-select">
-              <option value="">全部淨度</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapDiamondType">
-            <label class="filter-label" for="fDiamondType">彩鑽 Type</label>
-            <select id="fDiamondType" class="field-select">
-              <option value="">全部 Type</option>
-            </select>
-          </div>
-
           <div class="filter-field">
-            <label class="filter-label" for="fTreatment">優化處理細分（含 H(a/b/c) 殘留）</label>
+            <label class="filter-label" for="fTreatment">優化處理</label>
             <select id="fTreatment" class="field-select">
               <option value="">全部處理狀態</option>
-            </select>
-          </div>
-
-          <div class="filter-field hidden" id="wrapClarityNote">
-            <label class="filter-label" for="fClarityNote">淨度優化／油・樹脂（非祖母綠）</label>
-            <select id="fClarityNote" class="field-select">
-              <option value="">全部淨度優化</option>
             </select>
           </div>
 
@@ -137,15 +101,8 @@
             </select>
           </div>
 
-          <div class="filter-field hidden" id="wrapOriginDetail">
-            <label class="filter-label" for="fOriginDetail">細部礦區</label>
-            <select id="fOriginDetail" class="field-select">
-              <option value="">全部細部礦區</option>
-            </select>
-          </div>
-
           <div class="filter-field hidden" id="wrapCutShape">
-            <label class="filter-label" for="fCutShape">切工形狀</label>
+            <label class="filter-label" for="fCutShape">切工</label>
             <select id="fCutShape" class="field-select">
               <option value="">全部切工</option>
             </select>
@@ -161,62 +118,112 @@
           </div>
         </div>
 
-        <div class="filter-grid filter-grid-compact">
-          <div class="filter-field">
-            <label class="filter-label" for="fKeyword">關鍵字搜尋（標題／色名／礦區／證號／品牌）</label>
-            <input type="search" id="fKeyword" class="field-input" placeholder="如：Mogok、Pigeon's Blood、Cartier、120685..." />
+        <!-- 第 3 排：證書分級 ＋ 結構 ＋ 展開更多篩選 -->
+        <div class="filter-chips-toolbar">
+          <div class="chip-row" aria-label="證書分級篩選" style="margin-top:0;">
+            <span class="chip-group-label">證書：</span>
+            <button type="button" class="chip-btn active" data-lab-group="all" aria-pressed="true">全部</button>
+            <button type="button" class="chip-btn" data-lab-group="swiss" aria-pressed="false">瑞士雙強</button>
+            <button type="button" class="chip-btn" data-lab-group="agl_gia" aria-pressed="false">AGL / GIA</button>
+            <button type="button" class="chip-btn" data-lab-group="grs" aria-pressed="false">GRS</button>
+            <button type="button" class="chip-btn" id="btnMultiCertOnly" aria-pressed="false">雙證+</button>
+            <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">附信</button>
           </div>
 
-          <div class="filter-field">
-            <label class="filter-label" for="fHouse">拍賣行</label>
-            <select id="fHouse" class="field-select">
-              <option value="">全部拍賣行</option>
-            </select>
+          <div class="chip-row" aria-label="珠寶結構篩選" style="margin-top:0;">
+            <span class="chip-group-label">結構：</span>
+            <button type="button" class="chip-btn active" data-struct="single" aria-pressed="true">單主石</button>
+            <button type="button" class="chip-btn" data-struct="pair" aria-pressed="false">成對</button>
+            <button type="button" class="chip-btn" data-struct="multi" aria-pressed="false">多顆</button>
           </div>
 
-          <div class="filter-field">
-            <label class="filter-label" for="fYear">拍賣年份</label>
-            <select id="fYear" class="field-select">
-              <option value="">全部年份（2022–2026）</option>
-            </select>
-          </div>
-
-          <div class="filter-field">
-            <label class="filter-label" for="fLab">國際鑑定證書機構（8 大白名單）</label>
-            <select id="fLab" class="field-select">
-              <option value="">全部國際證書</option>
-            </select>
-          </div>
-
-          <div class="filter-field" id="wrapLabTier">
-            <label class="filter-label" for="fLabTier">證書分級 × 商業色名</label>
-            <select id="fLabTier" class="field-select">
-              <option value="">全部層級</option>
-            </select>
-          </div>
+          <button type="button" class="btn-outline btn-more-filters" id="btnToggleMoreFilters" aria-expanded="false">
+            ▾ 更多篩選 <span class="badge hidden" id="moreFilterBadge">0</span>
+          </button>
         </div>
 
-        <!-- 證書機構分級快選 -->
-        <div class="chip-row" aria-label="證書分級篩選">
-          <span class="chip-group-label">證書分級：</span>
-          <button type="button" class="chip-btn active" data-lab-group="all" aria-pressed="true">全部證書</button>
-          <button type="button" class="chip-btn" data-lab-group="swiss" aria-pressed="false">瑞士雙強 (SSEF / Gübelin)</button>
-          <button type="button" class="chip-btn" data-lab-group="agl_gia" aria-pressed="false">AGL / GIA</button>
-          <button type="button" class="chip-btn" data-lab-group="grs" aria-pressed="false">GRS</button>
-          <button type="button" class="chip-btn" id="btnMultiCertOnly" aria-pressed="false">雙證／三證以上 (2+)</button>
-          <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">僅顯示含 Appendix 附信</button>
-        </div>
+        <!-- 收合區：進階篩選 -->
+        <div class="filter-more-body hidden" id="moreFiltersBody">
+          <div class="filter-grid filter-grid-compact" style="margin-top:0;padding-top:10px;">
+            <div class="filter-field hidden" id="wrapColorDesc">
+              <label class="filter-label" for="fColorDesc">客觀色調</label>
+              <select id="fColorDesc" class="field-select">
+                <option value="">全部形容詞</option>
+              </select>
+            </div>
 
-        <!-- 結構快選（預設單主石，成對與多顆預設排除） -->
-        <div class="chip-row" aria-label="珠寶結構篩選">
-          <span class="chip-group-label">珠寶結構：</span>
-          <button type="button" class="chip-btn active" data-struct="single" aria-pressed="true">單主石 (single)</button>
-          <button type="button" class="chip-btn" data-struct="pair" aria-pressed="false">成對 / 雙主石 (pair)</button>
-          <button type="button" class="chip-btn" data-struct="multi" aria-pressed="false">多顆 / 套組 (multi・不計入單石均價)</button>
+            <div class="filter-field hidden" id="wrapClarityNote">
+              <label class="filter-label" for="fClarityNote">淨度優化／油・樹脂</label>
+              <select id="fClarityNote" class="field-select">
+                <option value="">全部淨度優化</option>
+              </select>
+            </div>
+
+            <div class="filter-field hidden" id="wrapOriginDetail">
+              <label class="filter-label" for="fOriginDetail">細部礦區</label>
+              <select id="fOriginDetail" class="field-select">
+                <option value="">全部細部礦區</option>
+              </select>
+            </div>
+
+            <div class="filter-field hidden" id="wrapDiamondColorGrade">
+              <label class="filter-label" for="fDiamondColorGrade">彩鑽色級</label>
+              <select id="fDiamondColorGrade" class="field-select">
+                <option value="">全部彩鑽色級</option>
+              </select>
+            </div>
+
+            <div class="filter-field hidden" id="wrapDiamondClarity">
+              <label class="filter-label" for="fDiamondClarity">彩鑽淨度</label>
+              <select id="fDiamondClarity" class="field-select">
+                <option value="">全部淨度</option>
+              </select>
+            </div>
+
+            <div class="filter-field hidden" id="wrapDiamondType">
+              <label class="filter-label" for="fDiamondType">彩鑽 Type</label>
+              <select id="fDiamondType" class="field-select">
+                <option value="">全部 Type</option>
+              </select>
+            </div>
+
+            <div class="filter-field" id="wrapLabTier">
+              <label class="filter-label" for="fLabTier">證書分級 × 色名</label>
+              <select id="fLabTier" class="field-select">
+                <option value="">全部層級</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="fKeyword">關鍵字</label>
+              <input type="search" id="fKeyword" class="field-input" placeholder="Mogok、Cartier、證號…" />
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="fHouse">拍賣行</label>
+              <select id="fHouse" class="field-select">
+                <option value="">全部拍賣行</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="fYear">年份</label>
+              <select id="fYear" class="field-select">
+                <option value="">全部年份</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="fLab">證書機構</label>
+              <select id="fLab" class="field-select">
+                <option value="">全部國際證書</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         <div class="filter-footer-row">
-          <span class="panel-sub" id="filterStatusHint">預設顯示「單主石」，成對／雙主石與多顆套組預設隱藏且 multi 永不混入單主石每克拉統計。</span>
+          <span class="panel-sub" id="filterStatusHint">預設僅顯示「單主石」，成對與多顆套組預設隱藏且 multi 永不混入單主石每克拉統計。</span>
           <button type="button" class="btn-outline" id="btnResetFilters">重設全部篩選條件</button>
         </div>
       </div>
