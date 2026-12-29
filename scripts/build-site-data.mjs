@@ -59,6 +59,7 @@ export const SHARD_COLUMNS = Object.freeze([
   'cut_shape',
   'color',
   'trade_color',
+  'color_desc',
   'diamond_color_grade',
   'diamond_clarity',
   'diamond_type',
@@ -210,6 +211,17 @@ function deriveTradeColor(rec) {
   return null;
 }
 
+function deriveColorDesc(rec) {
+  if (rec.gem_category === 'colored_diamond') return null;
+  const text = [rec.title, rec.subtitle, rec.description].filter(Boolean).join(' ');
+  if (/\bold\s+mine\b/i.test(text)) return 'Old Mine';
+  if (/\bclassic\s+(?:burmese|mogok|kashmir|colombian|ceylon|sri\s+lankan|cornflower|royal|muzo)/i.test(text)) return 'Classic';
+  if (/\bvivid\b/i.test(text)) return 'Vivid';
+  if (/\bintense\b/i.test(text)) return 'Intense';
+  if (/\brich\s+(?:red|blue|green|pink|crimson|saturated|color|colour)/i.test(text)) return 'Rich';
+  return null;
+}
+
 function toColumnarRow(rec, detailChunkFile) {
   return [
     rec.id,
@@ -230,6 +242,7 @@ function toColumnarRow(rec, detailChunkFile) {
     rec.cut_shape || null,
     rec.color || null,
     deriveTradeColor(rec),
+    deriveColorDesc(rec),
     rec.diamond_color_grade || null,
     rec.diamond_clarity || null,
     rec.diamond_type || null,

@@ -88,6 +88,13 @@
             </select>
           </div>
 
+          <div class="filter-field hidden" id="wrapColorDesc">
+            <label class="filter-label" for="fColorDesc">客觀色調／歷史形容</label>
+            <select id="fColorDesc" class="field-select">
+              <option value="">全部形容詞</option>
+            </select>
+          </div>
+
           <div class="filter-field hidden" id="wrapDiamondColorGrade">
             <label class="filter-label" for="fDiamondColorGrade">彩鑽色級</label>
             <select id="fDiamondColorGrade" class="field-select">
@@ -180,6 +187,24 @@
               <option value="">全部國際證書</option>
             </select>
           </div>
+
+          <div class="filter-field" id="wrapLabTier">
+            <label class="filter-label" for="fLabTier">證書分級 × 商業色名</label>
+            <select id="fLabTier" class="field-select">
+              <option value="">全部層級</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 證書機構分級快選 -->
+        <div class="chip-row" aria-label="證書分級篩選">
+          <span class="chip-group-label">證書分級：</span>
+          <button type="button" class="chip-btn active" data-lab-group="all" aria-pressed="true">全部證書</button>
+          <button type="button" class="chip-btn" data-lab-group="swiss" aria-pressed="false">瑞士雙強 (SSEF / Gübelin)</button>
+          <button type="button" class="chip-btn" data-lab-group="agl_gia" aria-pressed="false">AGL / GIA</button>
+          <button type="button" class="chip-btn" data-lab-group="grs" aria-pressed="false">GRS</button>
+          <button type="button" class="chip-btn" id="btnMultiCertOnly" aria-pressed="false">雙證／三證以上 (2+)</button>
+          <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">僅顯示含 Appendix 附信</button>
         </div>
 
         <!-- 結構快選（預設單主石，成對與多顆預設排除） -->
@@ -188,7 +213,6 @@
           <button type="button" class="chip-btn active" data-struct="single" aria-pressed="true">單主石 (single)</button>
           <button type="button" class="chip-btn" data-struct="pair" aria-pressed="false">成對 / 雙主石 (pair)</button>
           <button type="button" class="chip-btn" data-struct="multi" aria-pressed="false">多顆 / 套組 (multi・不計入單石均價)</button>
-          <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">僅顯示含 Appendix 附信</button>
         </div>
 
         <div class="filter-footer-row">
@@ -249,6 +273,36 @@
           </thead>
           <tbody id="distTableBody">
             <tr><td colspan="6" class="panel-sub">載入分佈中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 依證書層級的每克拉台幣中位數對比 -->
+    <section class="panel" id="labTierPanel" aria-label="依證書層級之每克拉價格對比">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">依證書層級之每克拉台幣價格對比</h2>
+          <div class="panel-sub">區分「瑞士雙強 (SSEF/Gübelin)」、「GRS 有商業名 vs GRS 一般色」、「AGL/GIA」與「其他機構」，避免不同發證標準混算；點擊列可直接篩選</div>
+        </div>
+        <div class="dist-controls">
+          <button type="button" class="btn-outline" id="btnToggleLabTier">收合</button>
+        </div>
+      </div>
+      <div class="dist-table-wrap" id="labTierBody">
+        <table class="dist-table">
+          <thead>
+            <tr>
+              <th>證書層級 × 商業色名</th>
+              <th class="num-right">有效件數</th>
+              <th class="num-right">每克拉中位數 (TWD)</th>
+              <th class="num-right">每克拉平均 (TWD)</th>
+              <th class="num-right">最低 – 最高 (TWD/ct)</th>
+              <th class="dist-bar-cell">中位數相對比例</th>
+            </tr>
+          </thead>
+          <tbody id="labTierTableBody">
+            <tr><td colspan="6" class="panel-sub">計算中...</td></tr>
           </tbody>
         </table>
       </div>

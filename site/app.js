@@ -107,6 +107,55 @@ const CLARITY_NOTE_ZH = {
 
 const CLARITY_ORDER = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3'];
 
+const COLOR_DESC_ZH = {
+  'Old Mine': '老礦 Old Mine',
+  Classic: '經典 Classic',
+  Vivid: '鮮豔 Vivid',
+  Intense: '濃郁 Intense',
+  Rich: '飽滿 Rich',
+};
+
+const LAB_TIER_ORDER = [
+  'swiss_appendix',
+  'swiss_trade',
+  'swiss_std',
+  'grs_trade',
+  'grs_std',
+  'agl_gia',
+  'other',
+];
+
+const LAB_TIER_META = {
+  swiss_appendix: { label: '瑞士雙強＋附信 (SSEF/Gübelin)', short: '瑞士＋附信', cls: 'badge badge-tier-swiss-top' },
+  swiss_trade: { label: '瑞士雙強＋商業色名', short: '瑞士＋商業名', cls: 'badge badge-tier-swiss-top' },
+  swiss_std: { label: '瑞士雙強（一般色名）', short: '瑞士一般色', cls: 'badge badge-tier-swiss' },
+  grs_trade: { label: 'GRS＋商業色名', short: 'GRS 商業名', cls: 'badge badge-danger' },
+  grs_std: { label: 'GRS（僅一般色／未達商業名）', short: 'GRS 一般色', cls: 'badge badge-tier-grs-std' },
+  agl_gia: { label: 'AGL / GIA', short: 'AGL/GIA', cls: 'badge' },
+  other: { label: '其他機構 (Lotus / AIGS / CGL)', short: '其他證書', cls: 'badge' },
+};
+
+function computeLabTier(labs, hasAppendix, tradeColor) {
+  const hasSwiss = labs.includes('SSEF') || labs.includes('Gübelin');
+  const hasGrs = labs.includes('GRS');
+  const hasAglGia = labs.includes('AGL') || labs.includes('GIA');
+  if (hasSwiss && hasAppendix) return 'swiss_appendix';
+  if (hasSwiss && tradeColor) return 'swiss_trade';
+  if (hasSwiss) return 'swiss_std';
+  if (hasGrs && tradeColor) return 'grs_trade';
+  if (hasGrs) return 'grs_std';
+  if (hasAglGia) return 'agl_gia';
+  return 'other';
+}
+
+function getCertCountLabel(labCount) {
+  if (labCount >= 5) return `${labCount}證`;
+  if (labCount === 4) return '四證';
+  if (labCount === 3) return '三證';
+  if (labCount === 2) return '雙證';
+  return '';
+}
+
 const state = {
   manifest: null,
   loadedByCategory: new Map(), // category -> Record[]
@@ -118,9 +167,13 @@ const state = {
     house: '',
     year: '',
     lab: '',
+    labGroup: 'all', // 'all' | 'swiss' | 'agl_gia' | 'grs'
+    labTier: '',
+    multiCertOnly: false,
     treatment: '',
     clarityNote: '',
     tradeColor: '',
+    colorDesc: '',
     origin: '',
     originDetail: '',
     diamondColorGrade: '',
@@ -285,6 +338,7 @@ function hydrateShard(shardPayload, manifest) {
       cut_shape: get('cut_shape'),
       color: get('color'),
       trade_color: get('trade_color'),
+      color_desc: get('color_desc') || null,
       diamond_color_grade: get('diamond_color_grade'),
       diamond_clarity: get('diamond_clarity'),
       diamond_type: get('diamond_type'),
@@ -298,6 +352,12 @@ function hydrateShard(shardPayload, manifest) {
       clarity_note_zh: clarityNote ? CLARITY_NOTE_ZH[clarityNote] || clarityNote : null,
       certificates,
       certificate_labs,
+      cert_lab_count: certificate_labs.length,
+      cert_count_label: getCertCountLabel(certificate_labs.length),
+      lab_tier: computeLabTier(certificate_labs, has_appendix, get('trade_color')),
+      is_swiss: certificate_labs.includes('SSEF') || certificate_labs.includes('Gübelin'),
+      is_agl_gia: certificate_labs.includes('AGL') || certificate_labs.includes('GIA'),
+      is_grs: certificate_labs.includes('GRS'),
       has_appendix,
       brand_signed: brandSigned,
       is_branded: Boolean(brandSigned),
@@ -335,6 +395,8 @@ function hydrateShard(shardPayload, manifest) {
       rec.color,
       rec.trade_color,
       TRADE_COLOR_ZH[rec.trade_color],
+      rec.color_desc,
+      COLOR_DESC_ZH[rec.color_desc],
       rec.diamond_color_grade,
       rec.diamond_clarity,
       rec.diamond_type,
@@ -347,6 +409,8 @@ function hydrateShard(shardPayload, manifest) {
       rec.treatment_zh,
       rec.clarity_note,
       rec.clarity_note_zh,
+      rec.cert_count_label,
+      LAB_TIER_META[rec.lab_tier]?.label,
       rec.brand_signed,
       rec.auction_house_name,
       ...rec.certificates.map((c) => `${c.lab || ''} ${c.report_number || ''} ${c.appendix_type || ''}`),
@@ -467,9 +531,15 @@ function recordMatchesFilters(r, ctx, excludeKey = null) {
   if (excludeKey !== 'house' && f.house && r.auction_house !== f.house) return false;
   if (excludeKey !== 'year' && yearNum && r.auction_year !== yearNum) return false;
   if (excludeKey !== 'lab' && f.lab && !r.certificate_labs.includes(f.lab)) return false;
+  if (excludeKey !== 'labGroup' && f.labGroup === 'swiss' && !r.is_swiss) return false;
+  if (excludeKey !== 'labGroup' && f.labGroup === 'agl_gia' && !r.is_agl_gia) return false;
+  if (excludeKey !== 'labGroup' && f.labGroup === 'grs' && !r.is_grs) return false;
+  if (excludeKey !== 'labTier' && f.labTier && r.lab_tier !== f.labTier) return false;
+  if (f.multiCertOnly && r.cert_lab_count < 2) return false;
   if (excludeKey !== 'treatment' && f.treatment && r.treatment_detail !== f.treatment) return false;
   if (excludeKey !== 'clarityNote' && f.clarityNote && r.clarity_note !== f.clarityNote) return false;
   if (excludeKey !== 'tradeColor' && f.tradeColor && r.trade_color !== f.tradeColor) return false;
+  if (excludeKey !== 'colorDesc' && f.colorDesc && r.color_desc !== f.colorDesc) return false;
   if (excludeKey !== 'origin' && f.origin && r.origin !== f.origin) return false;
   if (excludeKey !== 'originDetail' && f.originDetail && r.origin_detail !== f.originDetail) return false;
   if (excludeKey !== 'diamondColorGrade' && f.diamondColorGrade && r.diamond_color_grade !== f.diamondColorGrade) return false;
@@ -656,9 +726,11 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   const houseCounts = new Map();
   const yearCounts = new Map();
   const labCounts = new Map();
+  const labTierCounts = new Map();
   const treatmentCounts = new Map();
   const clarityNoteCounts = new Map();
   const tradeColorCounts = new Map();
+  const colorDescCounts = new Map();
   const originCounts = new Map();
   const originDetailCounts = new Map();
   const diamondColorGradeCounts = new Map();
@@ -682,9 +754,11 @@ function computeFacetsFromRecords(records, filterCtx = null) {
         for (const lab of r.certificate_labs) inc(labCounts, lab);
       }
     }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'labTier')) inc(labTierCounts, r.lab_tier);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'treatment')) inc(treatmentCounts, r.treatment_detail);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'clarityNote')) inc(clarityNoteCounts, r.clarity_note);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'tradeColor')) inc(tradeColorCounts, r.trade_color);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'colorDesc')) inc(colorDescCounts, r.color_desc);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) inc(originCounts, r.origin);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'originDetail')) inc(originDetailCounts, r.origin_detail);
     if (!filterCtx || recordMatchesFilters(r, filterCtx, 'diamondColorGrade')) {
@@ -745,6 +819,12 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     (value, count) => ({ value, count })
   );
 
+  const labTiers = orderedFromList(LAB_TIER_ORDER, labTierCounts, (value, count) => ({
+    value,
+    label: LAB_TIER_META[value]?.label || value,
+    count,
+  }));
+
   const treatments = orderedFromList(Object.keys(TREATMENT_DETAIL_ZH), treatmentCounts, (value, count) => ({
     value,
     label_zh: TREATMENT_DETAIL_ZH[value] || '',
@@ -760,6 +840,12 @@ function computeFacetsFromRecords(records, filterCtx = null) {
   const tradeColors = sortedByCount(tradeColorCounts).map((x) => ({
     ...x,
     label_zh: TRADE_COLOR_ZH[x.value] || '',
+  }));
+
+  const colorDescs = orderedFromList(Object.keys(COLOR_DESC_ZH), colorDescCounts, (value, count) => ({
+    value,
+    label_zh: COLOR_DESC_ZH[value] || value,
+    count,
   }));
 
   const origins = sortedByCount(originCounts);
@@ -784,9 +870,11 @@ function computeFacetsFromRecords(records, filterCtx = null) {
     houses,
     years,
     labs,
+    labTiers,
     treatments,
     clarityNotes,
     tradeColors,
+    colorDescs,
     origins,
     originDetails,
     diamondColorGrades,
@@ -836,6 +924,14 @@ function populateSelectOptions() {
   setOpts($('fYear'), 'year', '全部年份（2022–2026）', facets.years, (x) => `${x.value} 年（${fmtInt(x.count)}）`);
   setOpts($('fLab'), 'lab', labAllLabel, facets.labs, (x) => `${x.value}（${fmtInt(x.count)}）`);
   setOpts(
+    $('fLabTier'),
+    'labTier',
+    '全部層級',
+    facets.labTiers,
+    (x) => `${x.label}（${fmtInt(x.count)}）`,
+    'wrapLabTier'
+  );
+  setOpts(
     $('fTreatment'),
     'treatment',
     '全部優化處理細分',
@@ -857,6 +953,14 @@ function populateSelectOptions() {
     facets.tradeColors,
     (x) => `${x.label_zh ? `${x.label_zh} ` : ''}${x.value}（${fmtInt(x.count)}）`,
     'wrapTradeColor'
+  );
+  setOpts(
+    $('fColorDesc'),
+    'colorDesc',
+    '全部形容詞',
+    facets.colorDescs,
+    (x) => `${x.label_zh}（${fmtInt(x.count)}）`,
+    'wrapColorDesc'
   );
   setOpts($('fOrigin'), 'origin', '全部產地', facets.origins, (x) => {
     const zh = ORIGIN_ZH[x.value];
@@ -918,9 +1022,13 @@ function updateActiveFilterBadge() {
   if (f.house) active += 1;
   if (f.year) active += 1;
   if (f.lab) active += 1;
+  if (f.labGroup && f.labGroup !== 'all') active += 1;
+  if (f.labTier) active += 1;
+  if (f.multiCertOnly) active += 1;
   if (f.treatment) active += 1;
   if (f.clarityNote) active += 1;
   if (f.tradeColor) active += 1;
+  if (f.colorDesc) active += 1;
   if (f.origin) active += 1;
   if (f.originDetail) active += 1;
   if (f.diamondColorGrade) active += 1;
@@ -1006,6 +1114,59 @@ function renderDistribution() {
     .join('');
 }
 
+function renderLabTierComparison() {
+  const tbody = $('labTierTableBody');
+  if (!tbody) return;
+  const isHammer = state.distMode === 'hammer';
+  const ppcField = isHammer ? 'price_per_carat_hammer_twd' : 'price_per_carat_realized_twd';
+
+  const valid = state.filteredRecords.filter(
+    (r) => !r.exclude_from_single_stats && Number.isFinite(Number(r[ppcField])) && Number(r[ppcField]) > 0
+  );
+
+  const rows = [];
+  for (const tier of LAB_TIER_ORDER) {
+    const vals = valid
+      .filter((r) => r.lab_tier === tier)
+      .map((r) => Number(r[ppcField]))
+      .sort((a, b) => a - b);
+    if (vals.length === 0) continue;
+    rows.push({
+      tier,
+      label: LAB_TIER_META[tier]?.label || tier,
+      cls: LAB_TIER_META[tier]?.cls || 'badge',
+      count: vals.length,
+      median: calcMedian(vals),
+      avg: calcAvg(vals),
+      min: vals[0],
+      max: vals[vals.length - 1],
+    });
+  }
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="panel-sub">目前篩選無可統計之單石／成對每克拉資料</td></tr>';
+    return;
+  }
+
+  const maxMed = Math.max(0, ...rows.map((r) => r.median || 0));
+  tbody.innerHTML = rows
+    .map((r) => {
+      const pct = maxMed > 0 && r.median ? Math.max(2, Math.round((r.median / maxMed) * 100)) : 0;
+      const rangeText = `${fmtTwdShort(r.min)} – ${fmtTwdShort(r.max)}`;
+      return `<tr class="dist-clickable" data-lab-tier-row="${escapeHtml(r.tier)}" title="點擊篩選「${escapeHtml(r.label)}」">
+        <td><span class="${r.cls}">${escapeHtml(r.label)}</span></td>
+        <td class="num-right">${fmtInt(r.count)}</td>
+        <td class="num-right"><strong>${fmtTwd(r.median)}</strong></td>
+        <td class="num-right">${fmtTwd(r.avg)}</td>
+        <td class="num-right">${rangeText}</td>
+        <td class="dist-bar-cell">
+          <div class="dist-bar-track"><div class="dist-bar-fill" style="width:${pct}%"></div></div>
+        </td>
+      </tr>`;
+    })
+    .join('');
+}
+
 function buildTreatmentBadge(rec) {
   if (!rec.treatment && !rec.treatment_detail) return '<span class="badge">處理未載</span>';
   const detail = rec.treatment_detail;
@@ -1031,15 +1192,22 @@ function buildTreatmentBadge(rec) {
 
 function buildCertBadges(rec) {
   if (!Array.isArray(rec.certificates) || rec.certificates.length === 0) return '';
-  return rec.certificates
-    .map((c) => {
-      const numPart = c.report_number ? ` #${c.report_number}` : '';
-      const yrPart = c.report_year ? ` (${c.report_year})` : '';
-      const appPart = c.has_appendix ? ` ★${c.appendix_type || 'Appendix'}` : '';
-      const cls = c.has_appendix ? 'badge badge-info' : 'badge';
-      return `<span class="${cls}">${escapeHtml(`${c.lab}${numPart}${yrPart}${appPart}`)}</span>`;
-    })
-    .join('');
+  const badges = [];
+  if (rec.cert_count_label) {
+    badges.push(`<span class="badge badge-cert-multi">${escapeHtml(rec.cert_count_label)}</span>`);
+  }
+  const tierMeta = LAB_TIER_META[rec.lab_tier];
+  if (tierMeta && ['swiss_appendix', 'swiss_trade', 'swiss_std', 'grs_trade', 'grs_std'].includes(rec.lab_tier)) {
+    badges.push(`<span class="${tierMeta.cls}" title="${escapeHtml(tierMeta.label)}">${escapeHtml(tierMeta.short)}</span>`);
+  }
+  for (const c of rec.certificates) {
+    const numPart = c.report_number ? ` #${c.report_number}` : '';
+    const yrPart = c.report_year ? ` (${c.report_year})` : '';
+    const appPart = c.has_appendix ? ` ★${c.appendix_type || 'Appendix'}` : '';
+    const cls = c.has_appendix ? 'badge badge-info' : 'badge';
+    badges.push(`<span class="${cls}">${escapeHtml(`${c.lab}${numPart}${yrPart}${appPart}`)}</span>`);
+  }
+  return badges.join('');
 }
 
 function buildColorLabel(rec) {
@@ -1057,6 +1225,9 @@ function buildColorLabel(rec) {
     parts.push(
       `<span class="badge badge-danger">${escapeHtml(zh ? `${zh} ${rec.trade_color}` : rec.trade_color)}</span>`
     );
+  }
+  if (rec.color_desc && !(rec.trade_color && rec.trade_color.includes(rec.color_desc))) {
+    parts.push(`<span class="badge badge-info">${escapeHtml(COLOR_DESC_ZH[rec.color_desc] || rec.color_desc)}</span>`);
   }
   return parts.join('');
 }
@@ -1633,7 +1804,10 @@ function buildExportRows(records) {
     優化處理: r.treatment_zh ? `${r.treatment_zh} (${r.treatment})` : r.treatment || '',
     優化處理細分: r.treatment_detail_zh || r.treatment_detail || '',
     淨度優化備註: r.clarity_note_zh || r.clarity_note || '',
+    客觀色調形容: r.color_desc || '',
     國際證書機構: r.certificate_labs.join(', '),
+    證書家數: r.cert_count_label || (r.cert_lab_count === 1 ? '單證' : ''),
+    證書層級: LAB_TIER_META[r.lab_tier]?.label || '',
     證書明細: r.certificates
       .map((c) => `${c.lab}${c.report_number ? ` #${c.report_number}` : ''}${c.report_year ? ` (${c.report_year})` : ''}${c.has_appendix ? ` [${c.appendix_type || 'Appendix'}]` : ''}`)
       .join(' ; '),
@@ -1734,6 +1908,7 @@ function refreshAll() {
   applyFiltersAndSort();
   renderKpis();
   renderDistribution();
+  renderLabTierComparison();
   renderResults();
 }
 
@@ -1743,9 +1918,13 @@ function clearFilterStateAndUI() {
     house: '',
     year: '',
     lab: '',
+    labGroup: 'all',
+    labTier: '',
+    multiCertOnly: false,
     treatment: '',
     clarityNote: '',
     tradeColor: '',
+    colorDesc: '',
     origin: '',
     originDetail: '',
     diamondColorGrade: '',
@@ -1762,9 +1941,11 @@ function clearFilterStateAndUI() {
   $('fHouse').value = '';
   $('fYear').value = '';
   $('fLab').value = '';
+  $('fLabTier').value = '';
   $('fTreatment').value = '';
   $('fClarityNote').value = '';
   $('fTradeColor').value = '';
+  $('fColorDesc').value = '';
   $('fOrigin').value = '';
   $('fOriginDetail').value = '';
   $('fDiamondColorGrade').value = '';
@@ -1774,6 +1955,13 @@ function clearFilterStateAndUI() {
   $('fBranded').value = '';
   $('fCaratMin').value = '';
   $('fCaratMax').value = '';
+  document.querySelectorAll('[data-lab-group]').forEach((btn) => {
+    const on = btn.dataset.labGroup === 'all';
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  $('btnMultiCertOnly')?.classList.remove('active');
+  $('btnMultiCertOnly')?.setAttribute('aria-pressed', 'false');
   document.querySelectorAll('[data-struct]').forEach((btn) => {
     const on = state.filters.structs.has(btn.dataset.struct);
     btn.classList.toggle('active', on);
@@ -1886,9 +2074,11 @@ function bindEvents() {
     ['fHouse', 'house'],
     ['fYear', 'year'],
     ['fLab', 'lab'],
+    ['fLabTier', 'labTier'],
     ['fTreatment', 'treatment'],
     ['fClarityNote', 'clarityNote'],
     ['fTradeColor', 'tradeColor'],
+    ['fColorDesc', 'colorDesc'],
     ['fOrigin', 'origin'],
     ['fOriginDetail', 'originDetail'],
     ['fDiamondColorGrade', 'diamondColorGrade'],
@@ -1938,6 +2128,29 @@ function bindEvents() {
     });
   });
 
+  // 證書分級快選 chip
+  document.querySelectorAll('[data-lab-group]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.filters.labGroup = btn.dataset.labGroup;
+      document.querySelectorAll('[data-lab-group]').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      state.page = 1;
+      refreshAll();
+    });
+  });
+
+  // 雙證／三證以上
+  $('btnMultiCertOnly')?.addEventListener('click', () => {
+    state.filters.multiCertOnly = !state.filters.multiCertOnly;
+    $('btnMultiCertOnly').classList.toggle('active', state.filters.multiCertOnly);
+    $('btnMultiCertOnly').setAttribute('aria-pressed', String(state.filters.multiCertOnly));
+    state.page = 1;
+    refreshAll();
+  });
+
   // 僅 Appendix 附信
   $('btnAppendixOnly').addEventListener('click', () => {
     state.filters.appendixOnly = !state.filters.appendixOnly;
@@ -1975,6 +2188,7 @@ function bindEvents() {
     $('btnDistHammer').classList.remove('active');
     $('btnDistHammer').setAttribute('aria-pressed', 'false');
     renderDistribution();
+    renderLabTierComparison();
   });
   $('btnDistHammer').addEventListener('click', () => {
     state.distMode = 'hammer';
@@ -1983,11 +2197,28 @@ function bindEvents() {
     $('btnDistRealized').classList.remove('active');
     $('btnDistRealized').setAttribute('aria-pressed', 'false');
     renderDistribution();
+    renderLabTierComparison();
   });
   $('btnToggleDist').addEventListener('click', () => {
     const body = $('distBody');
     const hidden = body.classList.toggle('hidden');
     $('btnToggleDist').textContent = hidden ? '展開' : '收合';
+  });
+
+  // 證書層級對比表收合與點擊篩選
+  $('btnToggleLabTier')?.addEventListener('click', () => {
+    const body = $('labTierBody');
+    const hidden = body.classList.toggle('hidden');
+    $('btnToggleLabTier').textContent = hidden ? '展開' : '收合';
+  });
+  $('labTierTableBody')?.addEventListener('click', (e) => {
+    const tr = e.target.closest('[data-lab-tier-row]');
+    if (!tr) return;
+    const tier = tr.dataset.labTierRow;
+    state.filters.labTier = state.filters.labTier === tier ? '' : tier;
+    $('fLabTier').value = state.filters.labTier;
+    state.page = 1;
+    refreshAll();
   });
 
   // 點擊分佈表任一克拉級距列套用篩選
