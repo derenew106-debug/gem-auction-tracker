@@ -569,8 +569,93 @@ function renderGemTabs() {
   container.innerHTML = buttons.join('');
 }
 
+function computeFacetsFromRecords(records) {
+  const manifestFacets = state.manifest.facets || {};
+  const houseNames = state.manifest.house_names || {};
+  const treatmentZhMap = state.manifest.treatment_zh_map || {};
+
+  const houseCounts = new Map();
+  const yearCounts = new Map();
+  const labCounts = new Map();
+  const treatmentCounts = new Map();
+  const originCounts = new Map();
+
+  for (const r of records) {
+    if (r.auction_house) {
+      houseCounts.set(r.auction_house, (houseCounts.get(r.auction_house) || 0) + 1);
+    }
+    if (r.auction_year) {
+      yearCounts.set(r.auction_year, (yearCounts.get(r.auction_year) || 0) + 1);
+    }
+    if (Array.isArray(r.certificate_labs)) {
+      for (const lab of r.certificate_labs) {
+        if (lab) labCounts.set(lab, (labCounts.get(lab) || 0) + 1);
+      }
+    }
+    if (r.treatment) {
+      treatmentCounts.set(r.treatment, (treatmentCounts.get(r.treatment) || 0) + 1);
+    }
+    if (r.origin) {
+      originCounts.set(r.origin, (originCounts.get(r.origin) || 0) + 1);
+    }
+  }
+
+  const orderedFromManifest = (manifestList, countsMap, makeItem) => {
+    const out = [];
+    const seen = new Set();
+    for (const entry of manifestList || []) {
+      const val = entry.value;
+      const count = countsMap.get(val) || 0;
+      if (count > 0) {
+        out.push(makeItem(val, count, entry));
+        seen.add(val);
+      }
+    }
+    for (const [val, count] of countsMap.entries()) {
+      if (!seen.has(val) && count > 0) {
+        out.push(makeItem(val, count, null));
+      }
+    }
+    return out;
+  };
+
+  const houses = orderedFromManifest(manifestFacets.houses, houseCounts, (value, count, entry) => ({
+    value,
+    label: entry?.label || houseNames[value] || value,
+    count,
+  }));
+
+  const years = [...yearCounts.entries()]
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => Number(b[0]) - Number(a[0]))
+    .map(([value, count]) => ({ value, count }));
+
+  const labs = orderedFromManifest(manifestFacets.labs, labCounts, (value, count) => ({
+    value,
+    count,
+  }));
+
+  const treatments = orderedFromManifest(
+    manifestFacets.treatments,
+    treatmentCounts,
+    (value, count, entry) => ({
+      value,
+      label_zh: entry?.label_zh || treatmentZhMap[value] || '',
+      count,
+    })
+  );
+
+  const origins = [...originCounts.entries()]
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
+    .map(([value, count]) => ({ value, count }));
+
+  return { houses, years, labs, treatments, origins };
+}
+
 function populateSelectOptions() {
-  const facets = state.manifest.facets || {};
+  const source = getActiveSourceRecords();
+  const facets = computeFacetsFromRecords(source);
 
   const setOpts = (selectEl, firstLabel, items, formatLabel) => {
     const prev = selectEl.value;
@@ -581,19 +666,26 @@ function populateSelectOptions() {
     selectEl.innerHTML = opts.join('');
     if ([...selectEl.options].some((o) => o.value === prev)) {
       selectEl.value = prev;
+    } else {
+      selectEl.value = '';
     }
   };
 
-  setOpts($('fHouse'), '全部拍賣行', facets.houses || [], (x) => `${x.label}（${fmtInt(x.count)}）`);
-  setOpts($('fYear'), '全部年份（2022–2026）', facets.years || [], (x) => `${x.value} 年（${fmtInt(x.count)}）`);
-  setOpts($('fLab'), '全部 8 大國際證書', facets.labs || [], (x) => `${x.value}（${fmtInt(x.count)}）`);
+  const labAllLabel =
+    facets.labs.length > 0 && facets.labs.length < 8
+      ? `全部國際證書（${facets.labs.length} 家）`
+      : '全部 8 大國際證書';
+
+  setOpts($('fHouse'), '全部拍賣行', facets.houses, (x) => `${x.label}（${fmtInt(x.count)}）`);
+  setOpts($('fYear'), '全部年份（2022–2026）', facets.years, (x) => `${x.value} 年（${fmtInt(x.count)}）`);
+  setOpts($('fLab'), labAllLabel, facets.labs, (x) => `${x.value}（${fmtInt(x.count)}）`);
   setOpts(
     $('fTreatment'),
     '全部優化處理',
-    facets.treatments || [],
-    (x) => `${x.label_zh} ${x.value}（${fmtInt(x.count)}）`
+    facets.treatments,
+    (x) => `${x.label_zh ? `${x.label_zh} ` : ''}${x.value}（${fmtInt(x.count)}）`
   );
-  setOpts($('fOrigin'), '全部產地', facets.origins || [], (x) => {
+  setOpts($('fOrigin'), '全部產地', facets.origins, (x) => {
     const zh = ORIGIN_ZH[x.value];
     return `${zh ? `${zh} (${x.value})` : x.value}（${fmtInt(x.count)}）`;
   });
@@ -1445,6 +1537,7 @@ async function selectCategory(catCode) {
   renderGemTabs();
   try {
     await ensureCategoryLoaded(catCode);
+    populateSelectOptions();
     refreshAll();
   } catch (err) {
     $('stateMessage').textContent = `載入分片失敗：${err.message}`;
@@ -1762,11 +1855,11 @@ async function init() {
 
     renderHeaderAndNotice();
     renderGemTabs();
-    populateSelectOptions();
     renderMethodologySection();
 
     // 首屏僅載入預設類別分片（例如紅寶石 ~342 KB），確保總載入遠低於 1 MB
     await ensureCategoryLoaded(state.activeCategory);
+    populateSelectOptions();
     refreshAll();
   } catch (err) {
     $('stateMessage').textContent = `載入網站資料失敗：${err.message}（請確認已執行 node scripts/merge-and-validate.mjs 與 node scripts/build-site-data.mjs）`;
