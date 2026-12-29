@@ -85,7 +85,7 @@
         </div>
 
         <!-- 第 2 排：核心 5 欄（自動等寬，無孤兒格） -->
-        <div class="filter-grid filter-grid-core">
+        <div class="filter-grid filter-grid-core" id="coreFilterGrid">
           <div class="filter-field hidden" id="wrapTradeColor">
             <label class="filter-label" for="fTradeColor">商業色級</label>
             <select id="fTradeColor" class="field-select">
@@ -93,14 +93,14 @@
             </select>
           </div>
 
-          <div class="filter-field">
+          <div class="filter-field" id="wrapTreatment">
             <label class="filter-label" for="fTreatment">優化處理</label>
             <select id="fTreatment" class="field-select">
               <option value="">全部處理狀態</option>
             </select>
           </div>
 
-          <div class="filter-field">
+          <div class="filter-field" id="wrapOrigin">
             <label class="filter-label" for="fOrigin">產地</label>
             <select id="fOrigin" class="field-select">
               <option value="">全部產地</option>
@@ -150,7 +150,7 @@
 
         <!-- 收合區：進階篩選 -->
         <div class="filter-more-body hidden" id="moreFiltersBody">
-          <div class="filter-grid filter-grid-compact" style="margin-top:0;padding-top:10px;">
+          <div class="filter-grid filter-grid-compact" id="moreFilterGrid" style="margin-top:0;padding-top:10px;">
             <div class="filter-field hidden" id="wrapColorDesc">
               <label class="filter-label" for="fColorDesc">客觀色調</label>
               <select id="fColorDesc" class="field-select">

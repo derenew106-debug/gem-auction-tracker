@@ -1073,14 +1073,16 @@ function updateActiveFilterBadge() {
   if (f.appendixOnly) active += 1;
   if (f.structs.has('multi') || f.structs.has('pair') || !f.structs.has('single')) active += 1;
   $('activeFilterBadge').textContent = active > 0 ? `已啟用 ${active} 項` : '預設';
+  const isDia = state.activeCategory === 'colored_diamond';
   const moreActive = [
     f.colorDesc,
     f.opticalEffect,
     f.clarityNote,
     f.originDetail,
-    f.diamondColorGrade,
-    f.diamondClarity,
-    f.diamondType,
+    isDia ? f.origin : '',
+    isDia ? '' : f.diamondColorGrade,
+    isDia ? '' : f.diamondClarity,
+    isDia ? '' : f.diamondType,
     f.labTier,
     f.keyword.trim(),
     f.house,
@@ -1958,7 +1960,53 @@ function exportFilteredData() {
 // ---------------------------------------------------------------------------
 // 刷新循環與事件綁定
 // ---------------------------------------------------------------------------
+function syncCategoryFilterLayout() {
+  const core = $('coreFilterGrid');
+  const more = $('moreFilterGrid');
+  if (!core || !more) return;
+
+  const isDia = state.activeCategory === 'colored_diamond';
+  const wTrade = $('wrapTradeColor');
+  const wTreat = $('wrapTreatment');
+  const wOrigin = $('wrapOrigin');
+  const wCut = $('wrapCutShape');
+  const wBrand = $('fBranded')?.closest('.filter-field');
+  const wDiaColor = $('wrapDiamondColorGrade');
+  const wDiaClarity = $('wrapDiamondClarity');
+  const wDiaType = $('wrapDiamondType');
+  const wOriginDetail = $('wrapOriginDetail');
+
+  if (isDia) {
+    // 彩色鑽石：核心欄顯示「彩鑽色級 / 彩鑽淨度 / Type / 切工 / 品牌」，隱藏優化處理，產地移至更多篩選
+    if (wTreat) {
+      wTreat.classList.add('hidden');
+      if (state.filters.treatment) state.filters.treatment = '';
+    }
+    if (wDiaColor) core.appendChild(wDiaColor);
+    if (wDiaClarity) core.appendChild(wDiaClarity);
+    if (wDiaType) core.appendChild(wDiaType);
+    if (wCut) core.appendChild(wCut);
+    if (wBrand) core.appendChild(wBrand);
+
+    if (wOrigin) more.insertBefore(wOrigin, wOriginDetail || more.firstChild);
+    if (wTrade) more.appendChild(wTrade);
+  } else {
+    // 一般彩寶：核心欄顯示「商業色級 / 優化處理 / 產地 / 切工 / 品牌」
+    if (wTreat) wTreat.classList.remove('hidden');
+    if (wTrade) core.appendChild(wTrade);
+    if (wTreat) core.appendChild(wTreat);
+    if (wOrigin) core.appendChild(wOrigin);
+    if (wCut) core.appendChild(wCut);
+    if (wBrand) core.appendChild(wBrand);
+
+    if (wDiaColor) more.appendChild(wDiaColor);
+    if (wDiaClarity) more.appendChild(wDiaClarity);
+    if (wDiaType) more.appendChild(wDiaType);
+  }
+}
+
 function refreshAll() {
+  syncCategoryFilterLayout();
   populateSelectOptions();
   updateActiveFilterBadge();
   applyFiltersAndSort();
