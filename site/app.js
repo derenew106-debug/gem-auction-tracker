@@ -21,14 +21,27 @@ const CARAT_BUCKETS = [
 
 const TRADE_COLOR_ZH = {
   "Pigeon's Blood": '鴿血紅',
+  'Vivid Red': '鮮豔紅',
   'Royal Blue': '皇家藍',
   'Cornflower Blue': '矢車菊藍',
+  'Vivid Blue': '鮮豔藍',
+  'Electric Blue': '電光藍',
+  'Peacock Blue': '孔雀藍',
   Padparadscha: '帕帕拉恰',
+  Sunset: '日落色',
+  Sunrise: '日出色',
+  Crimson: '深緋紅',
   'Muzo Green': '穆佐綠',
+  'Vivid Green': '鮮豔綠',
+  'Vibrant Green': '生機綠',
+  'Verdant Green': '翠綠',
   'Neon Blue-Green': '霓虹藍綠',
+  'GRS-type Paraiba': 'GRS 帕拉依巴色',
   Jedi: '絕地武士',
   'Cobalt Blue': '鈷藍',
   'Hot Pink': '熱粉紅',
+  'Vivid Pink': '鮮豔粉紅',
+  'Vibrant Red': '生機紅',
 };
 
 const ORIGIN_ZH = {

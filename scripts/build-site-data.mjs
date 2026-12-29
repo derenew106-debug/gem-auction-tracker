@@ -165,6 +165,51 @@ function deriveClarityNote(rec) {
   return null;
 }
 
+function deriveTradeColor(rec) {
+  if (rec.trade_color) return rec.trade_color;
+  const cat = rec.gem_category;
+  if (cat === 'colored_diamond') return null;
+  const text = [rec.title, rec.subtitle, rec.description].filter(Boolean).join(' ');
+
+  if (cat === 'ruby') {
+    if (/\bvivid\s+red\b/i.test(text)) return 'Vivid Red';
+    if (/\bsunrise\b/i.test(text)) return 'Sunrise';
+    if (/\bcrimson\b/i.test(text)) return 'Crimson';
+    return null;
+  }
+  if (cat === 'sapphire') {
+    if (/\bvivid\s+blue\b/i.test(text)) return 'Vivid Blue';
+    if (/\bvivid\s+pink\b/i.test(text)) return 'Vivid Pink';
+    if (/\bpeacock\s+blue\b/i.test(text)) return 'Peacock Blue';
+    if (/\belectric\s+blue\b/i.test(text)) return 'Electric Blue';
+    if (/\bsunset\b/i.test(text)) return 'Sunset';
+    if (/\bsunrise\b/i.test(text)) return 'Sunrise';
+    return null;
+  }
+  if (cat === 'emerald') {
+    if (/\bvivid\s+green\b/i.test(text)) return 'Vivid Green';
+    if (/\bvibrant\s+green\b/i.test(text)) return 'Vibrant Green';
+    if (/\bverdant\s+green\b/i.test(text)) return 'Verdant Green';
+    return null;
+  }
+  if (cat === 'spinel') {
+    if (/\bvivid\s+red\b/i.test(text)) return 'Vivid Red';
+    if (/\bvivid\s+pink\b/i.test(text)) return 'Vivid Pink';
+    if (/\bvivid\s+blue\b/i.test(text)) return 'Vivid Blue';
+    if (/\bvibrant\s+red\b/i.test(text)) return 'Vibrant Red';
+    if (/\bpeacock\s+blue\b/i.test(text)) return 'Peacock Blue';
+    return null;
+  }
+  if (cat === 'paraiba') {
+    if (/grs[- ]type\s+["'\u201c\u201d]?para[ií]ba|\bneon\s+(?:blue[- ]?green|greenish[- ]?blue|blue)\b/i.test(text)) {
+      return 'GRS-type Paraiba';
+    }
+    if (/\belectric\s+blue\b/i.test(text)) return 'Electric Blue';
+    return null;
+  }
+  return null;
+}
+
 function toColumnarRow(rec, detailChunkFile) {
   return [
     rec.id,
@@ -184,7 +229,7 @@ function toColumnarRow(rec, detailChunkFile) {
     Array.isArray(rec.stone_weights_ct) && rec.stone_weights_ct.length > 0 ? rec.stone_weights_ct : null,
     rec.cut_shape || null,
     rec.color || null,
-    rec.trade_color || null,
+    deriveTradeColor(rec),
     rec.diamond_color_grade || null,
     rec.diamond_clarity || null,
     rec.diamond_type || null,
