@@ -382,37 +382,45 @@ function calcAvg(arr) {
   return Math.round(arr.reduce((acc, v) => acc + v, 0) / arr.length);
 }
 
+function parseFilterContext(f) {
+  return {
+    f,
+    kwTokens: f.keyword
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean),
+    minCt: f.caratMin !== '' && Number.isFinite(Number(f.caratMin)) ? Number(f.caratMin) : null,
+    maxCt: f.caratMax !== '' && Number.isFinite(Number(f.caratMax)) ? Number(f.caratMax) : null,
+    yearNum: f.year ? Number(f.year) : null,
+  };
+}
+
+function recordMatchesFilters(r, ctx, excludeKey = null) {
+  const { f, kwTokens, minCt, maxCt, yearNum } = ctx;
+  if (!f.structs.has(r.setting_structure)) return false;
+  if (excludeKey !== 'house' && f.house && r.auction_house !== f.house) return false;
+  if (excludeKey !== 'year' && yearNum && r.auction_year !== yearNum) return false;
+  if (excludeKey !== 'lab' && f.lab && !r.certificate_labs.includes(f.lab)) return false;
+  if (excludeKey !== 'treatment' && f.treatment && r.treatment !== f.treatment) return false;
+  if (excludeKey !== 'origin' && f.origin && r.origin !== f.origin) return false;
+  if (excludeKey !== 'branded' && f.branded === 'branded' && !r.is_branded) return false;
+  if (excludeKey !== 'branded' && f.branded === 'unbranded' && r.is_branded) return false;
+  if (f.appendixOnly && !r.has_appendix) return false;
+  if (minCt !== null && (r.carat_weight === null || r.carat_weight < minCt)) return false;
+  if (maxCt !== null && (r.carat_weight === null || r.carat_weight > maxCt)) return false;
+  if (kwTokens.length > 0) {
+    for (const tok of kwTokens) {
+      if (!r._search.includes(tok)) return false;
+    }
+  }
+  return true;
+}
+
 function applyFiltersAndSort() {
   const source = getActiveSourceRecords();
-  const f = state.filters;
-  const kwTokens = f.keyword
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-  const minCt = f.caratMin !== '' && Number.isFinite(Number(f.caratMin)) ? Number(f.caratMin) : null;
-  const maxCt = f.caratMax !== '' && Number.isFinite(Number(f.caratMax)) ? Number(f.caratMax) : null;
-  const yearNum = f.year ? Number(f.year) : null;
-
-  const filtered = source.filter((r) => {
-    if (!f.structs.has(r.setting_structure)) return false;
-    if (f.house && r.auction_house !== f.house) return false;
-    if (yearNum && r.auction_year !== yearNum) return false;
-    if (f.lab && !r.certificate_labs.includes(f.lab)) return false;
-    if (f.treatment && r.treatment !== f.treatment) return false;
-    if (f.origin && r.origin !== f.origin) return false;
-    if (f.branded === 'branded' && !r.is_branded) return false;
-    if (f.branded === 'unbranded' && r.is_branded) return false;
-    if (f.appendixOnly && !r.has_appendix) return false;
-    if (minCt !== null && (r.carat_weight === null || r.carat_weight < minCt)) return false;
-    if (maxCt !== null && (r.carat_weight === null || r.carat_weight > maxCt)) return false;
-    if (kwTokens.length > 0) {
-      for (const tok of kwTokens) {
-        if (!r._search.includes(tok)) return false;
-      }
-    }
-    return true;
-  });
+  const ctx = parseFilterContext(state.filters);
+  const filtered = source.filter((r) => recordMatchesFilters(r, ctx, null));
 
   // 排序（無數值者一律置尾）
   const numVal = (v, desc) => {
@@ -569,7 +577,7 @@ function renderGemTabs() {
   container.innerHTML = buttons.join('');
 }
 
-function computeFacetsFromRecords(records) {
+function computeFacetsFromRecords(records, filterCtx = null) {
   const manifestFacets = state.manifest.facets || {};
   const houseNames = state.manifest.house_names || {};
   const treatmentZhMap = state.manifest.treatment_zh_map || {};
@@ -579,24 +587,40 @@ function computeFacetsFromRecords(records) {
   const labCounts = new Map();
   const treatmentCounts = new Map();
   const originCounts = new Map();
+  let brandedCount = 0;
+  let unbrandedCount = 0;
 
   for (const r of records) {
-    if (r.auction_house) {
-      houseCounts.set(r.auction_house, (houseCounts.get(r.auction_house) || 0) + 1);
-    }
-    if (r.auction_year) {
-      yearCounts.set(r.auction_year, (yearCounts.get(r.auction_year) || 0) + 1);
-    }
-    if (Array.isArray(r.certificate_labs)) {
-      for (const lab of r.certificate_labs) {
-        if (lab) labCounts.set(lab, (labCounts.get(lab) || 0) + 1);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'house')) {
+      if (r.auction_house) {
+        houseCounts.set(r.auction_house, (houseCounts.get(r.auction_house) || 0) + 1);
       }
     }
-    if (r.treatment) {
-      treatmentCounts.set(r.treatment, (treatmentCounts.get(r.treatment) || 0) + 1);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'year')) {
+      if (r.auction_year) {
+        yearCounts.set(r.auction_year, (yearCounts.get(r.auction_year) || 0) + 1);
+      }
     }
-    if (r.origin) {
-      originCounts.set(r.origin, (originCounts.get(r.origin) || 0) + 1);
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'lab')) {
+      if (Array.isArray(r.certificate_labs)) {
+        for (const lab of r.certificate_labs) {
+          if (lab) labCounts.set(lab, (labCounts.get(lab) || 0) + 1);
+        }
+      }
+    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'treatment')) {
+      if (r.treatment) {
+        treatmentCounts.set(r.treatment, (treatmentCounts.get(r.treatment) || 0) + 1);
+      }
+    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'origin')) {
+      if (r.origin) {
+        originCounts.set(r.origin, (originCounts.get(r.origin) || 0) + 1);
+      }
+    }
+    if (!filterCtx || recordMatchesFilters(r, filterCtx, 'branded')) {
+      if (r.is_branded) brandedCount += 1;
+      else unbrandedCount += 1;
     }
   }
 
@@ -650,24 +674,36 @@ function computeFacetsFromRecords(records) {
     .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
     .map(([value, count]) => ({ value, count }));
 
-  return { houses, years, labs, treatments, origins };
+  const branded = [];
+  if (brandedCount > 0) {
+    branded.push({ value: 'branded', label: '僅有品牌（Cartier / VCA / HW / Bulgari / Graff…）', count: brandedCount });
+  }
+  if (unbrandedCount > 0) {
+    branded.push({ value: 'unbranded', label: '僅無品牌珠寶／裸石', count: unbrandedCount });
+  }
+
+  return { houses, years, labs, treatments, origins, branded };
 }
 
 function populateSelectOptions() {
   const source = getActiveSourceRecords();
-  const facets = computeFacetsFromRecords(source);
+  const filterCtx = parseFilterContext(state.filters);
+  const facets = computeFacetsFromRecords(source, filterCtx);
 
-  const setOpts = (selectEl, firstLabel, items, formatLabel) => {
-    const prev = selectEl.value;
+  const setOpts = (selectEl, filterKey, firstLabel, items, formatLabel) => {
+    const prev = state.filters[filterKey] !== undefined ? String(state.filters[filterKey]) : selectEl.value;
     const opts = [`<option value="">${escapeHtml(firstLabel)}</option>`];
     for (const item of items) {
       opts.push(`<option value="${escapeHtml(item.value)}">${escapeHtml(formatLabel(item))}</option>`);
     }
     selectEl.innerHTML = opts.join('');
-    if ([...selectEl.options].some((o) => o.value === prev)) {
+    if (prev && [...selectEl.options].some((o) => o.value === prev)) {
       selectEl.value = prev;
     } else {
       selectEl.value = '';
+      if (filterKey && state.filters[filterKey]) {
+        state.filters[filterKey] = '';
+      }
     }
   };
 
@@ -676,19 +712,27 @@ function populateSelectOptions() {
       ? `全部國際證書（${facets.labs.length} 家）`
       : '全部 8 大國際證書';
 
-  setOpts($('fHouse'), '全部拍賣行', facets.houses, (x) => `${x.label}（${fmtInt(x.count)}）`);
-  setOpts($('fYear'), '全部年份（2022–2026）', facets.years, (x) => `${x.value} 年（${fmtInt(x.count)}）`);
-  setOpts($('fLab'), labAllLabel, facets.labs, (x) => `${x.value}（${fmtInt(x.count)}）`);
+  setOpts($('fHouse'), 'house', '全部拍賣行', facets.houses, (x) => `${x.label}（${fmtInt(x.count)}）`);
+  setOpts($('fYear'), 'year', '全部年份（2022–2026）', facets.years, (x) => `${x.value} 年（${fmtInt(x.count)}）`);
+  setOpts($('fLab'), 'lab', labAllLabel, facets.labs, (x) => `${x.value}（${fmtInt(x.count)}）`);
   setOpts(
     $('fTreatment'),
+    'treatment',
     '全部優化處理',
     facets.treatments,
     (x) => `${x.label_zh ? `${x.label_zh} ` : ''}${x.value}（${fmtInt(x.count)}）`
   );
-  setOpts($('fOrigin'), '全部產地', facets.origins, (x) => {
+  setOpts($('fOrigin'), 'origin', '全部產地', facets.origins, (x) => {
     const zh = ORIGIN_ZH[x.value];
     return `${zh ? `${zh} (${x.value})` : x.value}（${fmtInt(x.count)}）`;
   });
+  setOpts(
+    $('fBranded'),
+    'branded',
+    '全部（含品牌與無品牌）',
+    facets.branded,
+    (x) => `${x.label}（${fmtInt(x.count)}）`
+  );
 }
 
 function updateActiveFilterBadge() {
@@ -1486,6 +1530,7 @@ function exportFilteredData() {
 // 刷新循環與事件綁定
 // ---------------------------------------------------------------------------
 function refreshAll() {
+  populateSelectOptions();
   updateActiveFilterBadge();
   applyFiltersAndSort();
   renderKpis();
@@ -1539,7 +1584,6 @@ async function selectCategory(catCode) {
   renderGemTabs();
   try {
     await ensureCategoryLoaded(catCode);
-    populateSelectOptions();
     refreshAll();
   } catch (err) {
     $('stateMessage').textContent = `載入分片失敗：${err.message}`;
@@ -1861,7 +1905,6 @@ async function init() {
 
     // 首屏僅載入預設類別分片（例如紅寶石 ~342 KB），確保總載入遠低於 1 MB
     await ensureCategoryLoaded(state.activeCategory);
-    populateSelectOptions();
     refreshAll();
   } catch (err) {
     $('stateMessage').textContent = `載入網站資料失敗：${err.message}（請確認已執行 node scripts/merge-and-validate.mjs 與 node scripts/build-site-data.mjs）`;
