@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大千AI百寶袋・國際拍賣彩寶行情查詢（2022–2026）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12l4 6-10 13L2 9Z'/%3E%3Cpath d='M11 3 8 9l4 13 4-13-3-6'/%3E%3Cpath d='M2 9h20'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html[data-embed="1"] .site-header { display: none; }
+  </style>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      if (p.get('embed') === '1') document.documentElement.dataset.embed = '1';
+      var t = p.get('theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <!-- 免 API Key 之 SheetJS 用於純前端產生 .xlsx；離線無法載入時會自動無縫降級為 UTF-8 CSV -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- 頁首 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <h1 class="brand-title">
+          <span class="brand-badge">大千AI百寶袋</span>
+          <span>國際拍賣彩寶行情查詢</span>
+        </h1>
+        <div class="header-meta" id="headerMeta">載入中...</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-outline" id="btnThemeToggle">深色模式</button>
+        <button type="button" class="btn-primary" id="btnExportExcel">匯出 Excel (.xlsx)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 7 大寶石類別分頁（按需載入分片，確保首屏 < 1MB） -->
+  <nav class="gem-tabs-bar" aria-label="寶石類別篩選">
+    <div class="gem-tabs-inner" id="gemTabs"></div>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- 資料涵蓋度與缺漏誠實提醒條 -->
+    <div class="notice-strip" id="coverageNotice">
+      <span id="coverageNoticeText">正在讀取五大拍賣行資料涵蓋狀態...</span>
+      <a href="#methodologySection" class="notice-link">查看涵蓋矩陣、佣金算法與已知限制 ↓</a>
+    </div>
+
+    <!-- 多維篩選面板 -->
+    <section class="panel" aria-label="條件篩選">
+      <div class="filter-mobile-bar">
+        <button type="button" class="btn-outline" id="btnToggleFilters" aria-expanded="false">
+          展開進階篩選 <span class="badge" id="activeFilterBadge">預設</span>
+        </button>
+        <button type="button" class="btn-outline" id="btnResetFiltersMobile">重設</button>
+      </div>
+
+      <div class="filter-body collapsed" id="filterBody">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label class="filter-label" for="fKeyword">關鍵字搜尋（標題／色名／礦區／證號／品牌）</label>
+            <input type="search" id="fKeyword" class="field-input" placeholder="如：Mogok、Pigeon's Blood、Cartier、120685..." />
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fHouse">拍賣行</label>
+            <select id="fHouse" class="field-select">
+              <option value="">全部拍賣行</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fYear">拍賣年份</label>
+            <select id="fYear" class="field-select">
+              <option value="">全部年份（2022–2026）</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fLab">國際鑑定證書機構（8 大白名單）</label>
+            <select id="fLab" class="field-select">
+              <option value="">全部國際證書</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fTreatment">優化處理狀態</label>
+            <select id="fTreatment" class="field-select">
+              <option value="">全部處理狀態</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fOrigin">產地</label>
+            <select id="fOrigin" class="field-select">
+              <option value="">全部產地</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label" for="fBranded">大牌簽名</label>
+            <select id="fBranded" class="field-select">
+              <option value="">全部（含大牌與無簽名）</option>
+              <option value="branded">僅大牌簽名（Cartier / VCA / HW / Bulgari / Graff…）</option>
+              <option value="unbranded">僅無簽名珠寶／裸石</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="filter-label">主石克拉區間（ct）</label>
+            <div class="carat-range-row">
+              <input type="number" id="fCaratMin" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最小" aria-label="最小克拉" />
+              <span class="carat-sep">–</span>
+              <input type="number" id="fCaratMax" class="field-input" min="0" step="0.1" inputmode="decimal" placeholder="最大" aria-label="最大克拉" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 結構快選（預設單石+成對，多顆預設排除） -->
+        <div class="chip-row" aria-label="珠寶結構篩選">
+          <span class="chip-group-label">珠寶結構：</span>
+          <button type="button" class="chip-btn active" data-struct="single" aria-pressed="true">單主石 (single)</button>
+          <button type="button" class="chip-btn active" data-struct="pair" aria-pressed="true">成對 / 雙主石 (pair)</button>
+          <button type="button" class="chip-btn" data-struct="multi" aria-pressed="false">多顆 / 套組 (multi・不計入單石均價)</button>
+          <button type="button" class="chip-btn" id="btnAppendixOnly" aria-pressed="false">僅顯示含 Appendix 附信</button>
+        </div>
+
+        <!-- 克拉快捷級距 -->
+        <div class="chip-row" aria-label="克拉快捷級距">
+          <span class="chip-group-label">克拉快選：</span>
+          <button type="button" class="chip-btn active" data-carat-preset="">不限</button>
+          <button type="button" class="chip-btn" data-carat-preset="0-1">&lt; 1 ct</button>
+          <button type="button" class="chip-btn" data-carat-preset="1-3">1–3 ct</button>
+          <button type="button" class="chip-btn" data-carat-preset="3-5">3–5 ct</button>
+          <button type="button" class="chip-btn" data-carat-preset="5-10">5–10 ct</button>
+          <button type="button" class="chip-btn" data-carat-preset="10-99999">10 ct+</button>
+        </div>
+
+        <div class="filter-footer-row">
+          <span class="panel-sub" id="filterStatusHint">預設顯示「單主石＋成對」，多顆套鍊／套組預設隱藏且永不混入單主石每克拉統計。</span>
+          <button type="button" class="btn-outline" id="btnResetFilters">重設全部篩選條件</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 動態統計 KPI 卡 -->
+    <section class="kpi-grid" aria-label="篩選結果行情統計">
+      <div class="kpi-card">
+        <div class="kpi-label">符合篩選件數</div>
+        <div class="kpi-value" id="kpiCount">—</div>
+        <div class="kpi-sub" id="kpiCountSub">計算中...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">每克拉台幣中位數（含佣）</div>
+        <div class="kpi-value" id="kpiMedianPpc">—</div>
+        <div class="kpi-sub" id="kpiMedianPpcSub">落槌中位數：—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">每克拉台幣平均（含佣）</div>
+        <div class="kpi-value" id="kpiAvgPpc">—</div>
+        <div class="kpi-sub" id="kpiAvgPpcSub">落槌平均：—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">每克拉台幣最高 ／ 最低（含佣）</div>
+        <div class="kpi-value" id="kpiMaxPpc">—</div>
+        <div class="kpi-sub" id="kpiMinPpcSub">最低：—</div>
+      </div>
+    </section>
+
+    <!-- 依克拉級距的每克拉價格分佈 -->
+    <section class="panel" aria-label="依克拉級距之每克拉價格分佈">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">依克拉級距之每克拉台幣價格分佈</h2>
+          <div class="panel-sub">僅計入單主石與成對（已排除 multi 多顆套組與無克拉記錄）；點擊級距列可直接套用克拉篩選</div>
+        </div>
+        <div class="dist-controls">
+          <button type="button" class="chip-btn active" id="btnDistRealized" aria-pressed="true">含佣成交單價</button>
+          <button type="button" class="chip-btn" id="btnDistHammer" aria-pressed="false">落槌單價</button>
+          <button type="button" class="btn-outline" id="btnToggleDist">收合</button>
+        </div>
+      </div>
+      <div class="dist-table-wrap" id="distBody">
+        <table class="dist-table">
+          <thead>
+            <tr>
+              <th>克拉級距</th>
+              <th class="num-right">有效件數</th>
+              <th class="num-right">每克拉中位數 (TWD)</th>
+              <th class="num-right">每克拉平均 (TWD)</th>
+              <th class="num-right">最低 – 最高 (TWD/ct)</th>
+              <th class="dist-bar-cell">中位數相對比例</th>
+            </tr>
+          </thead>
+          <tbody id="distTableBody">
+            <tr><td colspan="6" class="panel-sub">載入分佈中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 工具列：結果筆數、排序、視圖切換 -->
+    <section class="toolbar" aria-label="排序與檢視切換">
+      <div class="toolbar-left">
+        <strong id="resultSummary">載入中...</strong>
+        <span class="panel-sub" id="loadingHint"></span>
+      </div>
+      <div class="toolbar-right">
+        <label class="filter-label" for="fSort">排序：</label>
+        <select id="fSort" class="field-select toolbar-select" aria-label="排序方式">
+          <option value="realized_desc">台幣成交價：高 → 低</option>
+          <option value="realized_asc">台幣成交價：低 → 高</option>
+          <option value="ppc_desc">每克拉台幣成交價：高 → 低</option>
+          <option value="ppc_asc">每克拉台幣成交價：低 → 高</option>
+          <option value="date_desc">拍賣日期：新 → 舊</option>
+          <option value="date_asc">拍賣日期：舊 → 新</option>
+          <option value="carat_desc">克拉重量：大 → 小</option>
+          <option value="carat_asc">克拉重量：小 → 大</option>
+        </select>
+
+        <select id="fPageSize" class="field-select" style="width:auto;min-width:105px" aria-label="每頁顯示筆數">
+          <option value="24">24 筆/頁</option>
+          <option value="48">48 筆/頁</option>
+          <option value="96">96 筆/頁</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="顯示視圖切換">
+          <button type="button" id="btnViewCards" class="active">卡片</button>
+          <button type="button" id="btnViewTable">表格</button>
+        </div>
+
+        <button type="button" class="btn-outline" id="btnResetFiltersToolbar">重設篩選</button>
+      </div>
+    </section>
+
+    <!-- 拍品結果區 -->
+    <section id="resultsRegion" aria-live="polite">
+      <div id="stateMessage" class="state-box">正在載入國際拍賣彩寶資料...</div>
+      <div id="cardsContainer" class="cards-grid hidden"></div>
+      <div id="tableContainer" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>拍品 ／ 拍賣會 ／ 日期</th>
+              <th>寶石・色級・克拉・結構</th>
+              <th>產地・處理</th>
+              <th>國際證書</th>
+              <th class="num-right">原幣（落槌 ／ 含佣）</th>
+              <th class="num-right">台幣（落槌 ／ 含佣）</th>
+              <th class="num-right">每克拉台幣（落槌 ／ 含佣）</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 分頁控制 -->
+    <nav class="pagination" id="paginationBar" aria-label="分頁導覽"></nav>
+
+    <!-- 資料來源、涵蓋矩陣、佣金反推與已知限制 -->
+    <section id="methodologySection" class="info-section-grid" aria-label="資料來源、佣金算法與已知限制">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">五大國際拍賣行 2022–2026 資料涵蓋狀態</h2>
+          <span class="panel-sub" id="coverageSummaryBadge">自動偵測</span>
+        </div>
+        <div class="dist-table-wrap">
+          <table class="coverage-table">
+            <thead>
+              <tr>
+                <th>拍賣行</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+                <th>2025</th>
+                <th>2026</th>
+                <th>合計</th>
+              </tr>
+            </thead>
+            <tbody id="coverageTableBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="filter-label">基準匯率（1 單位外幣兌新台幣 TWD）</div>
+          <div class="panel-sub" id="fxMetaText">—</div>
+          <div class="fx-grid" id="fxGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">資料來源、佣金反推方式與已知限制</h2>
+        </div>
+        <ul class="limit-list" id="limitationsList"></ul>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="filter-label" style="margin-bottom:6px;">五大拍賣行買家佣金（Buyer's Premium）累進反推費率表摘要</div>
+          <div id="commissionTableWrap" class="dist-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 拍品詳情 Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="panel-sub" id="detailModalSub"></div>
+          <h2 class="modal-title" id="detailModalTitle">拍品詳情</h2>
+        </div>
+        <button type="button" class="btn-outline" id="btnCloseDetail" aria-label="關閉詳情">關閉 ✕</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 主圖全螢幕燈箱 -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="拍品圖片檢視">
+    <div class="lightbox-top">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <button type="button" class="btn-outline" id="btnCloseLightbox">關閉 ✕</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="拍品放大圖片" />
+    </div>
+    <div class="lightbox-nav" id="lightboxNav">
+      <button type="button" class="btn-outline" id="btnLightboxPrev">← 上一張</button>
+      <span id="lightboxCounter">1 / 1</span>
+      <button type="button" class="btn-outline" id="btnLightboxNext">下一張 →</button>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

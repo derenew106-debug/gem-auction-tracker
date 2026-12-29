@@ -1,0 +1,143 @@
+{
+  "house": "polyhk",
+  "year": 2026,
+  "started_at": "2026-12-28T07:40:03.163Z",
+  "finished_at": "2026-12-28T07:40:03.976Z",
+  "status": "completed",
+  "total_year_salerooms": 27,
+  "sales_scanned": 6,
+  "sales_with_accepted_lots": 4,
+  "raw_lots_fetched": 416,
+  "accepted_count": 98,
+  "rejected_count": 318,
+  "validation_errors": 0,
+  "category_breakdown": {
+    "ruby": 45,
+    "sapphire": 26,
+    "emerald": 9,
+    "colored_diamond": 4,
+    "paraiba": 2,
+    "spinel": 11,
+    "alexandrite": 1
+  },
+  "structure_breakdown": {
+    "single": 49,
+    "pair": 14,
+    "multi": 35
+  },
+  "certificate_lab_breakdown": {
+    "GIA": 44,
+    "GRS": 49,
+    "Gübelin": 17,
+    "AGL": 3,
+    "AIGS": 5,
+    "CGL": 1
+  },
+  "rejection_reasons": {
+    "white_diamond_excluded": 63,
+    "no_approved_certificate": 23,
+    "non_target_gem:jadeite": 62,
+    "unsupported_gem_category": 75,
+    "non_target_gem:amethyst": 2,
+    "non_target_gem:topaz": 1,
+    "non_target_gem:pearl": 23,
+    "non_target_gem:opal": 1,
+    "non_target_gem:watch": 60,
+    "accent_white_diamond_certs_only": 1,
+    "non_target_gem:aquamarine": 1,
+    "non_target_gem:tourmaline": 2,
+    "non_target_gem:turquoise": 1,
+    "non_target_gem:garnet": 1,
+    "non_target_gem:citrine": 1,
+    "non_target_gem:tanzanite": 1
+  },
+  "salerooms": [
+    {
+      "uid": "msGGGnFhTig",
+      "sales_no": "HKO2626NOV",
+      "name_tc": "璀璨臻選：珠寶網絡拍賣",
+      "name_en": "Radiant Selections | Online Jewellery Auction",
+      "auction_type": "online_auction",
+      "saleroom_date": "2026-11-16 10:00:00",
+      "auction_end_date": "2026-11-24",
+      "saleroom_status": "close",
+      "lots_fetched": 30,
+      "accepted_count": 14,
+      "rejected_count": 16
+    },
+    {
+      "uid": "OwzkZJa547A",
+      "sales_no": "HKO2626MAY",
+      "name_tc": "初夏精選：珠寶，鐘錶及尚品網絡拍賣",
+      "name_en": "The Summer Edit: Luxury Online",
+      "auction_type": "online_auction",
+      "saleroom_date": "2026-05-27 10:00:00",
+      "auction_end_date": "2026-06-04",
+      "saleroom_status": "close",
+      "lots_fetched": 89,
+      "accepted_count": 14,
+      "rejected_count": 75
+    },
+    {
+      "uid": "MoIHuIaTQCs",
+      "sales_no": "HKO2926-SA",
+      "name_tc": "尚品手袋及配飾網絡專場",
+      "name_en": "Noble Handbags and Accessories Online Auctions",
+      "auction_type": "online_auction",
+      "saleroom_date": "2026-03-30 10:00:00",
+      "auction_end_date": "2026-04-06",
+      "saleroom_status": "close",
+      "lots_fetched": 39,
+      "accepted_count": 0,
+      "rejected_count": 39
+    },
+    {
+      "uid": "X1IellQw8fE",
+      "sales_no": "HKF2626",
+      "name_tc": "璀璨珠寶及名貴鐘錶專場",
+      "name_en": "High Jewelry & Important Watches",
+      "auction_type": "live_auction",
+      "saleroom_date": "2026-10-06 16:00:00",
+      "auction_end_date": "2026-10-07",
+      "saleroom_status": "close",
+      "lots_fetched": 127,
+      "accepted_count": 43,
+      "rejected_count": 84
+    },
+    {
+      "uid": "WScvJGN1YUY",
+      "sales_no": "HKF2926",
+      "name_tc": "手袋尚品及配飾專場",
+      "name_en": "Noble Handbags and Accessories Auction",
+      "auction_type": "live_auction",
+      "saleroom_date": "2026-10-05 18:00:00",
+      "auction_end_date": "2026-10-07",
+      "saleroom_status": "close",
+      "lots_fetched": 10,
+      "accepted_count": 0,
+      "rejected_count": 10
+    },
+    {
+      "uid": "LzONc42pJV0",
+      "sales_no": "HKS2626",
+      "name_tc": "璀璨珠寶及名貴鐘錶專場",
+      "name_en": "High Jewelry & Watches",
+      "auction_type": "live_auction",
+      "saleroom_date": "2026-04-06 11:00:00",
+      "auction_end_date": "2026-04-08",
+      "saleroom_status": "close",
+      "lots_fetched": 121,
+      "accepted_count": 27,
+      "rejected_count": 94
+    }
+  ],
+  "excluded_same_dept_salerooms": [],
+  "fx_source": "open.er-api.com",
+  "fx_updated_at": "2026-12-28T03:46:51.673Z",
+  "notes": [
+    "保利香港 API 分頁為 0-indexed（page=0 為第 1 頁），使用 saleroom_id 精準篩選並核驗每筆拍品歸屬。",
+    "全數實體與網拍珠寶專場皆同時公布落槌價 hammer_price 與含 20% 買家佣金成交價 sold_price（幣別 HKD），標註 hammer_price_source: \"reported\"。",
+    "原拍品連結統一使用全域唯一 https://www.polyauction.com.hk/tc/lot/<uid>（已驗證 HTTP 200 且與 Angular 路由相容，防止跨年同名 page_url 碰撞去重）。"
+  ],
+  "errors": []
+}

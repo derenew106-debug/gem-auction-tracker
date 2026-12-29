@@ -1,0 +1,143 @@
+{
+  "house": "polyhk",
+  "year": 2023,
+  "started_at": "2026-12-28T07:40:01.646Z",
+  "finished_at": "2026-12-28T07:40:01.979Z",
+  "status": "completed",
+  "total_year_salerooms": 27,
+  "sales_scanned": 4,
+  "sales_with_accepted_lots": 3,
+  "raw_lots_fetched": 212,
+  "accepted_count": 41,
+  "rejected_count": 171,
+  "validation_errors": 0,
+  "category_breakdown": {
+    "spinel": 2,
+    "sapphire": 17,
+    "ruby": 9,
+    "paraiba": 2,
+    "emerald": 5,
+    "colored_diamond": 6
+  },
+  "structure_breakdown": {
+    "single": 36,
+    "pair": 4,
+    "multi": 1
+  },
+  "certificate_lab_breakdown": {
+    "GRS": 24,
+    "AGL": 5,
+    "GIA": 10,
+    "SSEF": 6,
+    "Gübelin": 6
+  },
+  "rejection_reasons": {
+    "white_diamond_excluded": 26,
+    "no_approved_certificate": 29,
+    "non_target_gem:pearl": 5,
+    "non_target_gem:tourmaline": 1,
+    "non_target_gem:jadeite": 36,
+    "unsupported_gem_category": 34,
+    "non_target_gem:watch": 33,
+    "non_target_gem:cats_eye": 2,
+    "non_target_gem:citrine": 3,
+    "non_target_gem:amethyst": 1,
+    "non_target_gem:garnet": 1
+  },
+  "salerooms": [
+    {
+      "uid": "OeDrM1HkdOE",
+      "sales_no": "HKO2623NOV-1",
+      "name_tc": "冬日獻禮: 珠寶網絡拍賣",
+      "name_en": "Luxury Week: Jewel Online",
+      "auction_type": "online_auction",
+      "saleroom_date": "2023-12-01 12:00:00",
+      "auction_end_date": "2023-12-09",
+      "saleroom_status": "close",
+      "lots_fetched": 40,
+      "accepted_count": 6,
+      "rejected_count": 34
+    },
+    {
+      "uid": "6H_50krmeCU",
+      "sales_no": "HKO2623NOV-3",
+      "name_tc": "冬日獻禮: 手袋及配飾網絡拍賣",
+      "name_en": "Luxury Week: Noble Handbags and Accessories Online",
+      "auction_type": "online_auction",
+      "saleroom_date": "2023-12-01 12:00:00",
+      "auction_end_date": "2023-12-07",
+      "saleroom_status": "close",
+      "lots_fetched": 26,
+      "accepted_count": 0,
+      "rejected_count": 26
+    },
+    {
+      "uid": "xBeclhi7kwQ",
+      "sales_no": "HKF2623-1",
+      "name_tc": "璀璨珠寶專場",
+      "name_en": "Magnificent Jewels",
+      "auction_type": "live_auction",
+      "saleroom_date": "2023-10-05 12:00:00",
+      "auction_end_date": "2023-10-08",
+      "saleroom_status": "close",
+      "lots_fetched": 66,
+      "accepted_count": 22,
+      "rejected_count": 44
+    },
+    {
+      "uid": "u20yayxChRI",
+      "sales_no": "HKS2623",
+      "name_tc": "璀璨珠寶及名貴鐘錶專場",
+      "name_en": "Magnificent Jewels & Important Watches",
+      "auction_type": "live_auction",
+      "saleroom_date": "2023-04-03 15:00:00",
+      "auction_end_date": "2023-04-06",
+      "saleroom_status": "close",
+      "lots_fetched": 80,
+      "accepted_count": 13,
+      "rejected_count": 67
+    }
+  ],
+  "excluded_same_dept_salerooms": [
+    {
+      "uid": "QDFObXiz0CY",
+      "sales_no": "HKO2623NOV-2",
+      "name_tc": "冬日獻禮: 鐘錶網絡拍賣",
+      "name_en": "Luxury Week: Watches Online",
+      "saleroom_date": "2023-12-01 12:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    },
+    {
+      "uid": "c3fdcoSqkWU",
+      "sales_no": "HKF2623-2",
+      "name_tc": "名貴鐘錶專場",
+      "name_en": "Important Watches",
+      "saleroom_date": "2023-10-07 11:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    },
+    {
+      "uid": "-hw8ELp3OTw",
+      "sales_no": "HKF2923",
+      "name_tc": "尚品手袋及潮玩專場",
+      "name_en": "Noble Handbags & Hype Collectibles",
+      "saleroom_date": "2023-10-05 15:30:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    },
+    {
+      "uid": "2IKI0Bxh6Ys",
+      "sales_no": "HKS2923",
+      "name_tc": "尚品手袋及潮玩專場",
+      "name_en": "Noble Handbags and Hype Collectible",
+      "saleroom_date": "2023-04-04 14:30:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    }
+  ],
+  "fx_source": "open.er-api.com",
+  "fx_updated_at": "2026-12-28T03:46:51.673Z",
+  "notes": [
+    "保利香港 API 分頁為 0-indexed（page=0 為第 1 頁），使用 saleroom_id 精準篩選並核驗每筆拍品歸屬。",
+    "全數實體與網拍珠寶專場皆同時公布落槌價 hammer_price 與含 20% 買家佣金成交價 sold_price（幣別 HKD），標註 hammer_price_source: \"reported\"。",
+    "原拍品連結統一使用全域唯一 https://www.polyauction.com.hk/tc/lot/<uid>（已驗證 HTTP 200 且與 Angular 路由相容，防止跨年同名 page_url 碰撞去重）。"
+  ],
+  "errors": []
+}

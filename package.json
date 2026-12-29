@@ -1,0 +1,24 @@
+{
+  "name": "colored-gem-international-auctions",
+  "version": "1.0.0",
+  "description": "彩色寶石國際拍賣紀錄（2022–2026 五大拍賣行）核心規格與共用基礎程式庫",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "fx": "node lib/fx.mjs --update",
+    "merge": "node scripts/merge-and-validate.mjs"
+  },
+  "keywords": [
+    "colored-gemstones",
+    "auction",
+    "christies",
+    "sothebys",
+    "phillips",
+    "bonhams",
+    "poly-auction-hk"
+  ],
+  "license": "UNLICENSED"
+}

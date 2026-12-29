@@ -1,0 +1,15 @@
+{
+  "base": "TWD",
+  "updated_at": "2026-12-29T04:18:15.591Z",
+  "source": "open.er-api.com",
+  "rates_to_twd": {
+    "TWD": 1,
+    "USD": 33.1126,
+    "HKD": 4.219,
+    "CHF": 38.2365,
+    "GBP": 42.2244,
+    "EUR": 35.2908,
+    "JPY": 0.2034,
+    "CNY": 4.9456
+  }
+}

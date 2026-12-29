@@ -1,0 +1,159 @@
+{
+  "house": "polyhk",
+  "year": 2025,
+  "started_at": "2026-12-28T07:40:02.616Z",
+  "finished_at": "2026-12-28T07:40:03.024Z",
+  "status": "completed",
+  "total_year_salerooms": 32,
+  "sales_scanned": 7,
+  "sales_with_accepted_lots": 4,
+  "raw_lots_fetched": 517,
+  "accepted_count": 50,
+  "rejected_count": 467,
+  "validation_errors": 0,
+  "category_breakdown": {
+    "ruby": 30,
+    "emerald": 2,
+    "sapphire": 9,
+    "colored_diamond": 4,
+    "paraiba": 2,
+    "spinel": 3
+  },
+  "structure_breakdown": {
+    "single": 34,
+    "pair": 5,
+    "multi": 11
+  },
+  "certificate_lab_breakdown": {
+    "GRS": 28,
+    "GIA": 23,
+    "Gübelin": 4,
+    "SSEF": 1
+  },
+  "rejection_reasons": {
+    "white_diamond_excluded": 58,
+    "no_approved_certificate": 49,
+    "non_target_gem:jadeite": 56,
+    "non_target_gem:aquamarine": 2,
+    "unsupported_gem_category": 244,
+    "non_target_gem:pearl": 25,
+    "non_target_gem:watch": 22,
+    "non_target_gem:turquoise": 3,
+    "non_target_gem:citrine": 2,
+    "non_target_gem:topaz": 2,
+    "non_target_gem:morganite": 1,
+    "non_target_gem:opal": 1,
+    "non_target_gem:cats_eye": 2
+  },
+  "salerooms": [
+    {
+      "uid": "5ZKBa2IXLyQ",
+      "sales_no": "HKO2625DEC",
+      "name_tc": "聖誕臻禮: 珠寶及手袋尚品網絡拍賣",
+      "name_en": "The Festive Winter Edit: Luxury Online",
+      "auction_type": "online_auction",
+      "saleroom_date": "2025-12-01 10:00:00",
+      "auction_end_date": "2025-12-10",
+      "saleroom_status": "close",
+      "lots_fetched": 112,
+      "accepted_count": 7,
+      "rejected_count": 105
+    },
+    {
+      "uid": "Qj_erUBdKQI",
+      "sales_no": "HKO2925-FA",
+      "name_tc": "尚品手袋及配飾網絡專場",
+      "name_en": "Noble Handbags and Accessories Online Auctions",
+      "auction_type": "online_auction",
+      "saleroom_date": "2025-09-29 10:00:00",
+      "auction_end_date": "2025-10-09",
+      "saleroom_status": "close",
+      "lots_fetched": 53,
+      "accepted_count": 0,
+      "rejected_count": 53
+    },
+    {
+      "uid": "5zPbc2P4KeQ",
+      "sales_no": "HKO2625JUN",
+      "name_tc": "仲夏精選：珠寶、鐘錶及手袋尚品網絡拍賣",
+      "name_en": "The Summer Edit: Luxury Online",
+      "auction_type": "online_auction",
+      "saleroom_date": "2025-06-05 10:00:00",
+      "auction_end_date": "2025-06-12",
+      "saleroom_status": "close",
+      "lots_fetched": 113,
+      "accepted_count": 9,
+      "rejected_count": 104
+    },
+    {
+      "uid": "BuXuR3IF-IA",
+      "sales_no": "HKO2925-SA",
+      "name_tc": "尚品手袋及配飾專場",
+      "name_en": "Noble Handbags and Accessories",
+      "auction_type": "online_auction",
+      "saleroom_date": "2025-04-27 10:00:00",
+      "auction_end_date": "2025-05-03",
+      "saleroom_status": "close",
+      "lots_fetched": 48,
+      "accepted_count": 0,
+      "rejected_count": 48
+    },
+    {
+      "uid": "Fm9L24K1LE8",
+      "sales_no": "HKO2925APR",
+      "name_tc": "時尚服飾與配飾專場",
+      "name_en": "Designer Fashion & Accessories",
+      "auction_type": "online_auction",
+      "saleroom_date": "2025-03-13 10:00:00",
+      "auction_end_date": "2025-03-21",
+      "saleroom_status": "close",
+      "lots_fetched": 53,
+      "accepted_count": 0,
+      "rejected_count": 53
+    },
+    {
+      "uid": "14QGMQQge5c",
+      "sales_no": "HKF2625",
+      "name_tc": "璀璨珠寶專場",
+      "name_en": "Magnificent Jewels",
+      "auction_type": "live_auction",
+      "saleroom_date": "2025-10-07 12:00:00",
+      "auction_end_date": "2025-10-09",
+      "saleroom_status": "close",
+      "lots_fetched": 80,
+      "accepted_count": 20,
+      "rejected_count": 60
+    },
+    {
+      "uid": "6SNekUh0_lk",
+      "sales_no": "HKS2625-1",
+      "name_tc": "璀璨珠寶專場",
+      "name_en": "Magnificent Jewels",
+      "auction_type": "live_auction",
+      "saleroom_date": "2025-05-01 12:00:00",
+      "auction_end_date": "2025-05-03",
+      "saleroom_status": "close",
+      "lots_fetched": 58,
+      "accepted_count": 14,
+      "rejected_count": 44
+    }
+  ],
+  "excluded_same_dept_salerooms": [
+    {
+      "uid": "fql0-0zXAAU",
+      "sales_no": "HKS2625-2",
+      "name_tc": "名貴鐘錶專場",
+      "name_en": "Important Watches",
+      "saleroom_date": "2025-05-01 15:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    }
+  ],
+  "fx_source": "open.er-api.com",
+  "fx_updated_at": "2026-12-28T03:46:51.673Z",
+  "notes": [
+    "保利香港 API 分頁為 0-indexed（page=0 為第 1 頁），使用 saleroom_id 精準篩選並核驗每筆拍品歸屬。",
+    "全數實體與網拍珠寶專場皆同時公布落槌價 hammer_price 與含 20% 買家佣金成交價 sold_price（幣別 HKD），標註 hammer_price_source: \"reported\"。",
+    "原拍品連結統一使用全域唯一 https://www.polyauction.com.hk/tc/lot/<uid>（已驗證 HTTP 200 且與 Angular 路由相容，防止跨年同名 page_url 碰撞去重）。"
+  ],
+  "errors": []
+}

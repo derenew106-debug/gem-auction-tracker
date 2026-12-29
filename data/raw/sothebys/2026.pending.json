@@ -1,0 +1,49 @@
+[
+  {
+    "auction_house": "sothebys",
+    "sale_id": "N12366",
+    "sale_title": "The Gem Drop December",
+    "sale_location": "New York",
+    "sale_date": "2026-12-16",
+    "lot_number": "7",
+    "lot_url": "https://www.sothebys.com/en/buy/auction/2026/the-gem-drop-december/color-change-sapphire-and-diamond-ring",
+    "image_url": "https://sothebys-md.brightspotcdn.com/dims4/default/91b76e3/2147483647/strip/false/crop/3274x3274+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F21%2Fff%2F871aec664bc9b97a0f977a8e49c3%2Fseald-ds9tg-t3-01.jpg",
+    "image_urls": [
+      "https://sothebys-md.brightspotcdn.com/dims4/default/91b76e3/2147483647/strip/false/crop/3274x3274+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F21%2Fff%2F871aec664bc9b97a0f977a8e49c3%2Fseald-ds9tg-t3-01.jpg",
+      "https://sothebys-md.brightspotcdn.com/dims4/default/0fad15f/2147483647/strip/false/crop/3274x3274+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F8a%2Ff8%2Ff66453bf4284b29e970de3e4fd04%2Fseald-ds9tg-t3-02.jpg",
+      "https://sothebys-md.brightspotcdn.com/dims4/default/afafc41/2147483647/strip/false/crop/4094x4094+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2Ff9%2Fbb%2Fdaa8e65340178a2f75033cf15b9b%2Fseald-ds9tg-t3-03.jpg",
+      "https://sothebys-md.brightspotcdn.com/dims4/default/a3a8e43/2147483647/strip/false/crop/4800x4800+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F1b%2Fdc%2F0d087a2e4afcbb345eb7df1f36b5%2Fgem-drop-dec26-ds9tg.jpg",
+      "https://sothebys-md.brightspotcdn.com/dims4/default/b4b7d10/2147483647/strip/false/crop/3300x2550+0+0/resize/1024x791!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2Fb2%2F7c%2F96c1866148349fceb07a77e4e178%2Fds9tgkotharihkagl.jpg"
+    ],
+    "title": "Color-Change Sapphire and Diamond Ring",
+    "subtitle": null,
+    "description": "Featuring a cushion-cut color-change sapphire, accented by baguette diamonds.\nSapphire weighing 6.58 carats\nApproximate Size: 7\n18 karat white gold\nBritish hallmarks\nAGL report no. 8091021, 13 September 2022: 6.58 carats, Ceylon, no indications of heating, degree of color-change: strong, quality of color-change: very good",
+    "catalogue_note": "",
+    "provenance": "",
+    "currency": "USD",
+    "estimate_low_orig": 20000,
+    "estimate_high_orig": 30000,
+    "lot_id": "01a1af00-6b9e-7a4d-89e7-d6fbda0888ad",
+    "auction_id": "e325ae19-e9ec-4d91-8160-c2405a889fd3",
+    "auction_type": "Timed",
+    "bid_state_status": "ResultHidden",
+    "reserve_met": true,
+    "scraped_at": "2026-12-28T07:36:50.457Z",
+    "parsed_preview": {
+      "gem_category": "sapphire",
+      "gem_category_zh": "藍寶石",
+      "setting_structure": "single",
+      "carat_weight": 6.58,
+      "single_stone_carat": 6.58,
+      "origin": "Sri Lanka",
+      "treatment": "No Heat",
+      "certificate_labs": [
+        "AGL"
+      ],
+      "has_appendix": false,
+      "brand_signed": null,
+      "diamond_color_grade": null
+    },
+    "auction_url": "https://www.sothebys.com/en/buy/auction/2026/the-gem-drop-december"
+  }
+]

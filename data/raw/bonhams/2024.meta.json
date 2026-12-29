@@ -1,0 +1,756 @@
+{
+  "house": "bonhams",
+  "year": 2024,
+  "started_at": "2026-12-28T09:14:48.165Z",
+  "finished_at": "2026-12-28T09:14:51.150Z",
+  "status": "completed",
+  "source": "Bonhams Typesense search-proxy (hammerTime + auctions) + lot page __NEXT_DATA__ enrichment",
+  "sales_scanned": 126,
+  "sales_with_accepted_lots": 62,
+  "raw_lots_fetched": 13042,
+  "lot_pages_fetched": 528,
+  "lot_pages_failed": 0,
+  "extra_cert_rescued_from_page": 0,
+  "cs_status_accepted": 0,
+  "accepted_count": 462,
+  "rejected_count": 12580,
+  "validation_errors": 0,
+  "missing_image_count": 0,
+  "missing_carat_count": 16,
+  "unsupported_currency_certified_skipped": 5,
+  "gem_distribution": {
+    "colored_diamond": 90,
+    "paraiba": 44,
+    "emerald": 91,
+    "spinel": 39,
+    "ruby": 89,
+    "sapphire": 103,
+    "alexandrite": 6
+  },
+  "certificate_lab_distribution": {
+    "GIA": 270,
+    "AGL": 93,
+    "Gübelin": 22,
+    "GRS": 69,
+    "SSEF": 10,
+    "Lotus": 21,
+    "CGL": 2,
+    "AIGS": 6
+  },
+  "hammer_price_source_distribution": {
+    "reported": 462
+  },
+  "currency_distribution": {
+    "GBP": 36,
+    "USD": 296,
+    "HKD": 124,
+    "EUR": 6
+  },
+  "setting_structure_distribution": {
+    "pair": 37,
+    "single": 387,
+    "multi": 38
+  },
+  "rejection_reasons": {
+    "no_approved_certificate": 2263,
+    "unsupported_gem_category": 1803,
+    "non_target_gem:amethyst": 286,
+    "non_target_gem:pearl": 1339,
+    "non_target_gem:coral": 190,
+    "non_target_gem:tourmaline": 239,
+    "white_diamond_excluded": 4144,
+    "non_target_gem:watch": 291,
+    "non_target_gem:zircon": 18,
+    "non_target_gem:turquoise": 182,
+    "non_target_gem:jadeite": 520,
+    "non_target_gem:opal": 191,
+    "non_target_gem:topaz": 117,
+    "non_target_gem:garnet": 188,
+    "non_target_gem:citrine": 131,
+    "non_target_gem:tanzanite": 89,
+    "non_target_gem:aquamarine": 199,
+    "non_target_gem:chrysoprase": 16,
+    "non_target_gem:peridot": 72,
+    "synthetic_or_imitation_excluded": 82,
+    "non_target_gem:cats_eye": 22,
+    "non_target_gem:moonstone": 43,
+    "non_target_gem:kunzite": 30,
+    "price_calculation_failed:AUD": 113,
+    "non_target_gem:morganite": 12
+  },
+  "sales_summary": [
+    {
+      "sale_id": "30002",
+      "sale_title": "Hong Kong Jewels and Jadeite",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-11-28",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 32
+    },
+    {
+      "sale_id": "30010",
+      "sale_title": "Hong Kong Jewels and Jadeite",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-05-26",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 28
+    },
+    {
+      "sale_id": "29458",
+      "sale_title": "California Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-02-13",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 23
+    },
+    {
+      "sale_id": "30063",
+      "sale_title": "Exceptional Jewels from A Distinguished Collection",
+      "sale_location": "New York",
+      "sale_date": "2024-09-26",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 23
+    },
+    {
+      "sale_id": "29470",
+      "sale_title": "California Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-05-14",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 19
+    },
+    {
+      "sale_id": "29525",
+      "sale_title": "New York Jewels",
+      "sale_location": "New York",
+      "sale_date": "2024-12-09",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 19
+    },
+    {
+      "sale_id": "29494",
+      "sale_title": "California Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-18",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 16
+    },
+    {
+      "sale_id": "29506",
+      "sale_title": "California Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-09-17",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 16
+    },
+    {
+      "sale_id": "29475",
+      "sale_title": "New York Jewels",
+      "sale_location": "New York",
+      "sale_date": "2024-06-06",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 15
+    },
+    {
+      "sale_id": "30454",
+      "sale_title": "Fancy and Brilliant: A Collection of Colored Diamonds",
+      "sale_location": "New York",
+      "sale_date": "2024-06-07",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 15
+    },
+    {
+      "sale_id": "29706",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-08-06",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 14
+    },
+    {
+      "sale_id": "29941",
+      "sale_title": "London Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-06-13",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 13
+    },
+    {
+      "sale_id": "29989",
+      "sale_title": "Luxury Online: Jewels",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-04-05",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 12
+    },
+    {
+      "sale_id": "30126",
+      "sale_title": "Hong Kong Jewels Online",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-12-04",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 12
+    },
+    {
+      "sale_id": "29942",
+      "sale_title": "London Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-12-05",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 12
+    },
+    {
+      "sale_id": "29315",
+      "sale_title": "Luxury Online: Jewels",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-02-22",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "30494",
+      "sale_title": "Gemstones Online",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-03",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "29996",
+      "sale_title": "Luxury Online: Jewels",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-08-13",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "29718",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-11-12",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "29522",
+      "sale_title": "California Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-11-19",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "29719",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-11-26",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 11
+    },
+    {
+      "sale_id": "29998",
+      "sale_title": "Luxury Online: Jewels",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-09-26",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 10
+    },
+    {
+      "sale_id": "30125",
+      "sale_title": "Hong Kong Jewels Online",
+      "sale_location": "Hong Kong",
+      "sale_date": "2024-05-30",
+      "currency": "HKD",
+      "brand": "bonhams",
+      "accepted_count": 8
+    },
+    {
+      "sale_id": "29716",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-10-29",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 6
+    },
+    {
+      "sale_id": "29687",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-03-05",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "29690",
+      "sale_title": "Online: Gems & Jewels",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-03-26",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "29700",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-06-18",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "30234",
+      "sale_title": "Summer Fine Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-06-27",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "29715",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-10-22",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "29717",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-11-05",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "30271",
+      "sale_title": "Important Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-11-20",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 5
+    },
+    {
+      "sale_id": "29568",
+      "sale_title": "Spring Fine Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-03-21",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 4
+    },
+    {
+      "sale_id": "30229",
+      "sale_title": "Important Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-05-23",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 4
+    },
+    {
+      "sale_id": "29703",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-09",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 4
+    },
+    {
+      "sale_id": "29400",
+      "sale_title": "Knightsbridge Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-11-21",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 4
+    },
+    {
+      "sale_id": "29721",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-12-17",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 4
+    },
+    {
+      "sale_id": "29681",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-02-06",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29385",
+      "sale_title": "Jewels Online",
+      "sale_location": "London",
+      "sale_date": "2024-02-27",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29761",
+      "sale_title": "Paris Jewels",
+      "sale_location": "Paris",
+      "sale_date": "2024-04-25",
+      "currency": "EUR",
+      "brand": "cornette",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29704",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-23",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29705",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-30",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29710",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-09-10",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29793",
+      "sale_title": "Paris Jewels",
+      "sale_location": "Paris",
+      "sale_date": "2024-10-23",
+      "currency": "EUR",
+      "brand": "cornette",
+      "accepted_count": 3
+    },
+    {
+      "sale_id": "29686",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-02-20",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29692",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-04-09",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29702",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-07-02",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29708",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-08-21",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29709",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-08-27",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "30252",
+      "sale_title": "Autumn Fine Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-09-26",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29712",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-10-01",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29713",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-10-08",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 2
+    },
+    {
+      "sale_id": "29683",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-02-27",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29688",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-03-12",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29691",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-04-02",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29386",
+      "sale_title": "Knightsbridge Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-05-02",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29696",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-05-21",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29391",
+      "sale_title": "Knightsbridge Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-07-10",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29397",
+      "sale_title": "Knightsbridge Jewels",
+      "sale_location": "London",
+      "sale_date": "2024-09-18",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29711",
+      "sale_title": "Weekly: Jewelry",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-09-24",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "30071",
+      "sale_title": "Legacy of a Stateswoman: The Personal Collection of Senator Dianne Feinstein",
+      "sale_location": "Los Angeles",
+      "sale_date": "2024-10-08",
+      "currency": "USD",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "29949",
+      "sale_title": "Jewels Online",
+      "sale_location": "London",
+      "sale_date": "2024-10-29",
+      "currency": "GBP",
+      "brand": "bonhams",
+      "accepted_count": 1
+    },
+    {
+      "sale_id": "30273",
+      "sale_title": "Holiday Fine Jewelry",
+      "sale_location": "Boston / Marlborough",
+      "sale_date": "2024-12-05",
+      "currency": "USD",
+      "brand": "skinner",
+      "accepted_count": 1
+    }
+  ],
+  "notices_logged": [
+    {
+      "id": "bonhams_2024_29761_lot-71",
+      "carat_weight": 8.8,
+      "notices": "Veuillez noter que ce lot est accompagné d'un certificat Bellerophon attestant l'origine malgache et la présence d'un traitement thermique pour ce rubis.\n\nPlease note that this lot is accompanied by a"
+    },
+    {
+      "id": "bonhams_2024_29470_lot-299",
+      "carat_weight": 5.6,
+      "notices": "Please note: the ring is fabricated in 18k white gold, not 14k white gold as noted in the condition report."
+    },
+    {
+      "id": "bonhams_2024_29475_lot-148",
+      "carat_weight": 8.41,
+      "notices": "Accompanied by C. DUNAIGRE report stating that the sapphire, is of Sri Lankan (Ceylon) origin with no indications of heat treatment. Report no. 2310470 dated 31 October, 2023."
+    },
+    {
+      "id": "bonhams_2024_29494_lot-134",
+      "carat_weight": 3.65,
+      "notices": "Please note that estimates have been updated to reflect bidding increments."
+    },
+    {
+      "id": "bonhams_2024_29494_lot-187",
+      "carat_weight": 30,
+      "notices": "Please note that estimates have been updated to reflect bidding increments."
+    },
+    {
+      "id": "bonhams_2024_29998_lot-592",
+      "carat_weight": 1.17,
+      "notices": "The ruby origin is Burmese (Myanmar) as stated on GRS report instead of Burmese (Mogok)."
+    },
+    {
+      "id": "bonhams_2024_30063_lot-61",
+      "carat_weight": 8.68,
+      "notices": "Please note that the accompanying certificate of authenticity from Oscar Heyman states the exact total carat weight of the diamonds."
+    },
+    {
+      "id": "bonhams_2024_30063_lot-18",
+      "carat_weight": 24,
+      "notices": "Please note that the accompanying certificate of authenticity from Oscar Heyman states exact carat weights."
+    },
+    {
+      "id": "bonhams_2024_29717_lot-5033",
+      "carat_weight": 5.25,
+      "notices": "Please note the estimates have been updated"
+    },
+    {
+      "id": "bonhams_2024_30002_lot-519",
+      "carat_weight": 16.15,
+      "notices": "Please note the seventeen oval diamonds are accompanied with fifteen GIA facsimile reports.\n請注意十七顆橢圓形鑽石共附GIA電子證書十六張。"
+    },
+    {
+      "id": "bonhams_2024_29942_lot-103",
+      "carat_weight": 1.52,
+      "notices": "Please note, VAT at the prevailing rate is applicable on both the Hammer Price and the Buyer's Premium. An additional duty of 2% plus VAT will also be charged on the Hammer Price."
+    },
+    {
+      "id": "bonhams_2024_29942_lot-113",
+      "carat_weight": 6.3,
+      "notices": "Please note, VAT at the prevailing rate is applicable on both the Hammer Price and the Buyer's Premium. An additional duty of 2% plus VAT will also be charged on the Hammer Price."
+    }
+  ],
+  "unsupported_currency_certified_samples": [
+    {
+      "id": "29978-37",
+      "currency": "AUD",
+      "gem_category": "ruby",
+      "labs": [
+        "GRS"
+      ],
+      "realized": 18450,
+      "title": "BURMA RUBY AND DIAMOND RING"
+    },
+    {
+      "id": "29978-66",
+      "currency": "AUD",
+      "gem_category": "emerald",
+      "labs": [
+        "GIA"
+      ],
+      "realized": 6150,
+      "title": "EMERALD AND DIAMOND CLUSTER RING"
+    },
+    {
+      "id": "29978-91",
+      "currency": "AUD",
+      "gem_category": "ruby",
+      "labs": [
+        "Lotus"
+      ],
+      "realized": 3690,
+      "title": "BURMA RUBY AND DIAMOND BANGLE, 19TH CENTURY"
+    },
+    {
+      "id": "29979-26",
+      "currency": "AUD",
+      "gem_category": "ruby",
+      "labs": [
+        "GRS"
+      ],
+      "realized": 3936,
+      "title": "BURMA RUBY AND DIAMOND RING"
+    },
+    {
+      "id": "31209-195",
+      "currency": "AUD",
+      "gem_category": "ruby",
+      "labs": [
+        "GIA"
+      ],
+      "realized": 1881.9,
+      "title": "RUBY AND DIAMOND RING"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,110 @@
+{
+  "house": "polyhk",
+  "year": 2022,
+  "started_at": "2026-12-28T07:40:01.198Z",
+  "finished_at": "2026-12-28T07:40:01.502Z",
+  "status": "completed",
+  "total_year_salerooms": 31,
+  "sales_scanned": 2,
+  "sales_with_accepted_lots": 2,
+  "raw_lots_fetched": 173,
+  "accepted_count": 22,
+  "rejected_count": 151,
+  "validation_errors": 0,
+  "category_breakdown": {
+    "sapphire": 4,
+    "ruby": 4,
+    "emerald": 6,
+    "paraiba": 4,
+    "colored_diamond": 4
+  },
+  "structure_breakdown": {
+    "single": 10,
+    "pair": 5,
+    "multi": 7
+  },
+  "certificate_lab_breakdown": {
+    "GRS": 10,
+    "SSEF": 5,
+    "Gübelin": 7,
+    "AGL": 4,
+    "GIA": 8
+  },
+  "rejection_reasons": {
+    "white_diamond_excluded": 25,
+    "no_approved_certificate": 21,
+    "non_target_gem:turquoise": 1,
+    "unsupported_gem_category": 59,
+    "non_target_gem:jadeite": 19,
+    "non_target_gem:kunzite": 2,
+    "non_target_gem:pearl": 7,
+    "non_target_gem:coral": 2,
+    "non_target_gem:aquamarine": 1,
+    "accent_white_diamond_certs_only": 1,
+    "non_target_gem:watch": 11,
+    "non_target_gem:tourmaline": 1,
+    "non_target_gem:amethyst": 1
+  },
+  "salerooms": [
+    {
+      "uid": "vQ7HxtZlVwU",
+      "sales_no": "HKA2622-1",
+      "name_tc": "璀璨珠寶專場",
+      "name_en": "Magnificent Jewels",
+      "auction_type": "live_auction",
+      "saleroom_date": "2022-07-13 15:30:00",
+      "auction_end_date": "2022-07-14",
+      "saleroom_status": "close",
+      "lots_fetched": 76,
+      "accepted_count": 21,
+      "rejected_count": 55
+    },
+    {
+      "uid": "Yas5uNSGDgQ",
+      "sales_no": "HKF2622",
+      "name_tc": "璀璨珠寶、鐘錶及手袋尚品專場",
+      "name_en": "Magnificent Jewels, Watches and Handbags",
+      "auction_type": "live_auction",
+      "saleroom_date": "2022-10-11 15:00:00",
+      "auction_end_date": "2022-10-12",
+      "saleroom_status": "close",
+      "lots_fetched": 97,
+      "accepted_count": 1,
+      "rejected_count": 96
+    }
+  ],
+  "excluded_same_dept_salerooms": [
+    {
+      "uid": "XfhML45yI7g",
+      "sales_no": "HKO2922APR",
+      "name_tc": "愛尚生活",
+      "name_en": "Lifestyle Destination",
+      "saleroom_date": "2022-04-25 10:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    },
+    {
+      "uid": "nil5ku8sbOY",
+      "sales_no": "HKA2922",
+      "name_tc": "尚品手袋及潮玩專場",
+      "name_en": "Noble Handbags and Hype Collectibles",
+      "saleroom_date": "2022-07-11 16:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    },
+    {
+      "uid": "9NJyZmQlNBI",
+      "sales_no": "HKA2622-2",
+      "name_tc": "名貴鐘錶專場",
+      "name_en": "Important Watches",
+      "saleroom_date": "2022-07-11 12:00:00",
+      "reason": "watch_or_handbag_only_saleroom"
+    }
+  ],
+  "fx_source": "open.er-api.com",
+  "fx_updated_at": "2026-12-28T03:46:51.673Z",
+  "notes": [
+    "保利香港 API 分頁為 0-indexed（page=0 為第 1 頁），使用 saleroom_id 精準篩選並核驗每筆拍品歸屬。",
+    "全數實體與網拍珠寶專場皆同時公布落槌價 hammer_price 與含 20% 買家佣金成交價 sold_price（幣別 HKD），標註 hammer_price_source: \"reported\"。",
+    "原拍品連結統一使用全域唯一 https://www.polyauction.com.hk/tc/lot/<uid>（已驗證 HTTP 200 且與 Angular 路由相容，防止跨年同名 page_url 碰撞去重）。"
+  ],
+  "errors": []
+}
