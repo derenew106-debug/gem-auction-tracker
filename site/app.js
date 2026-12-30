@@ -31,13 +31,37 @@ const TRADE_COLOR_ZH = {
   Sunset: '日落色',
   Sunrise: '日出色',
   Crimson: '深緋紅',
-  'Muzo Green': '穆佐綠',
+  'Muzo Green': '穆佐綠 (GRS)',
+  'Old Mine': '老礦綠 (GRS/AGL)',
+  'Intense to Vivid Green': '濃至鮮豔綠 (GRS)',
   'Vivid Green': '鮮豔綠',
   'Vibrant Green': '生機綠',
+  'Intense Green': '濃郁綠',
+  'Slightly Bluish-Green': '微藍綠',
+  'Bluish-Green': '帶藍綠',
+  'Yellowish-Green': '黃綠',
   'Verdant Green': '翠綠',
+  Green: '綠',
+  Blue: '藍',
+  'Blue-Green': '藍綠',
+  'Greenish-Blue': '帶綠藍',
+  'Light Greenish-Blue': '淺帶綠藍',
   'Neon Blue-Green': '霓虹藍綠',
-  'GRS-type Paraiba': 'GRS 帕拉依巴色',
+  'GRS-type Paraiba': 'GRS 帕拉伊巴色 (GRS)',
   'Vibrant Sky Blue': '生機天藍',
+  'Green → Purplish-Red': '綠 → 紫紅',
+  'Color-Change (Unspecified)': '變色（未標明色調）',
+  'Yellowish-Green → Purplish-Brown': '黃綠 → 紫棕',
+  'Greyish-Green → Purple-Red': '灰綠 → 紫紅',
+  'Bluish-Green → Greyish-Purple': '藍綠 → 灰紫',
+  'Green → Purple-Grey': '綠 → 紫灰',
+  'Purplish-Blue → Purple': '紫藍 → 紫',
+  'Green-Blue → Reddish-Purple': '綠藍 → 紅紫',
+  'Green → Brown-Purple': '綠 → 棕紫',
+  'Yellowish-Green → Pinkish-Brown': '黃綠 → 粉棕',
+  'Brownish-Green → Brown-Purple': '棕綠 → 棕紫',
+  'Bluish-Green → Purple': '藍綠 → 紫',
+  'Blue-Green → Pink': '藍綠 → 粉紅',
   Jedi: '絕地武士',
   'Cobalt Blue': '鈷藍',
   'Hot Pink': '熱粉紅',
@@ -179,6 +203,11 @@ const COLOR_DESC_ZH = {
   Vibrant: '生機 Vibrant',
   Intense: '濃郁 Intense',
   Rich: '飽滿 Rich',
+  'Prominent (90–100%)': '顯著 (90–100%) Prominent',
+  Strong: '強烈 Strong',
+  Distinct: '明顯 Distinct',
+  Moderate: '中等 Moderate',
+  Weak: '微弱 Weak',
 };
 
 const OPTICAL_EFFECT_ZH = {
@@ -2134,7 +2163,18 @@ function syncCategoryFilterLayout() {
     if (wOrigin) more.insertBefore(wOrigin, wOriginDetail || more.firstChild);
     if (wTrade) more.appendChild(wTrade);
   } else {
-    // 一般彩寶：核心欄顯示「商業色級 / 優化處理 / 產地 / 切工 / 品牌」
+    // 一般彩寶：核心欄顯示「商業色級／變色組合／證書顏色 + 優化處理 + 產地 + 切工 + 品牌」
+    const lblTrade = wTrade?.querySelector('label');
+    if (lblTrade) {
+      if (state.activeCategory === 'alexandrite') lblTrade.textContent = '變色組合（日→燈）';
+      else if (state.activeCategory === 'paraiba') lblTrade.textContent = '證書顏色／色級';
+      else if (state.activeCategory === 'emerald') lblTrade.textContent = '商業色級／GRS 顏色';
+      else lblTrade.textContent = '商業色級';
+    }
+    const lblDesc = $('wrapColorDesc')?.querySelector('label');
+    if (lblDesc) {
+      lblDesc.textContent = state.activeCategory === 'alexandrite' ? '變色強度' : '客觀色調';
+    }
     if (wTreat) wTreat.classList.remove('hidden');
     if (wTrade) core.appendChild(wTrade);
     if (wTreat) core.appendChild(wTreat);
