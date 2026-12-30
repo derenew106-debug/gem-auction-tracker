@@ -21,21 +21,11 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <!-- 頁首 -->
+  <!-- 頁首（全站統一：返回選單 ＋ 深色模式） -->
   <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-wrap">
-        <h1 class="brand-title">
-          <span class="brand-badge">大千AI百寶袋</span>
-          <span>國際拍賣彩寶行情查詢</span>
-        </h1>
-        <div class="header-meta" id="headerMeta">載入中...</div>
-      </div>
-      <div class="header-actions">
-        <a href="https://derenew106-debug.github.io/luxury-price-tracker/portal/" class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">← 返回選單</a>
-        <button type="button" class="btn-outline" id="btnThemeToggle">深色模式</button>
-        <button type="button" class="btn-primary" id="btnExportExcel">匯出 Excel (.xlsx)</button>
-      </div>
+    <div class="header-inner" style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <a href="https://derenew106-debug.github.io/luxury-price-tracker/portal/" class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;font-size:13px;padding:6px 11px;">← 返回選單</a>
+      <button type="button" class="btn-outline" id="btnThemeToggle" style="font-size:13px;padding:6px 11px;">深色模式</button>
     </div>
   </header>
 
@@ -46,9 +36,15 @@
 
   <main class="main-wrap">
     <!-- 資料涵蓋度與缺漏誠實提醒條 -->
-    <div class="notice-strip" id="coverageNotice">
-      <span id="coverageNoticeText">正在讀取五大拍賣行資料涵蓋狀態...</span>
-      <a href="#methodologySection" class="notice-link">查看涵蓋矩陣、佣金算法與已知限制 ↓</a>
+    <div class="notice-strip" id="coverageNotice" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span id="coverageNoticeText">正在讀取五大拍賣行資料涵蓋狀態...</span>
+        <span class="header-meta" id="headerMeta" style="font-size:11.5px;color:var(--muted);">載入中...</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a href="#methodologySection" class="notice-link">查看涵蓋矩陣、佣金算法與已知限制 ↓</a>
+        <button type="button" class="btn-primary" id="btnExportExcel" style="padding:5px 11px;font-size:12px;">匯出 Excel (.xlsx)</button>
+      </div>
     </div>
 
     <!-- 多維篩選面板 -->
